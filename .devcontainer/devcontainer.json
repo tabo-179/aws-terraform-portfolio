@@ -7,7 +7,8 @@
         "hashicorp.terraform",
         "tflinter.tflint",
         "amazonwebservices.aws-toolkit-vscode",
-        "ms-azuretools.vscode-docker"
+        "ms-azuretools.vscode-docker",
+        "tfsec.tfsec"
       ]
     }
   },
