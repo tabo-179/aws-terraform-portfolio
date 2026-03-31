@@ -12,9 +12,15 @@
 wsl --install
 ```
 2. 完了後、必ず PC を再起動してください。
-3. 再起動後、Ubuntuが開くのでユーザー名を設定し、リポジトリをクローンします。
+3. 再起動後、Windowsキーを押して "Ubuntu" を検索して起動するか、PowerShellから以下を打ってターミナルを開きます。
+```PowerShell
+wsl
+```
+※もしUbuntuが起動しない場合は「wsl --install -d Ubuntu」を試してください。
+4. ユーザー名を設定後、リポジトリをクローンします。
 ```bash
 # Ubuntuのターミナルで実行
+sudo apt update && sudo apt install -y git
 mkdir -p ~/portfolio && cd ~/portfolio
 git clone https://github.com/tabo-179/aws-terraform-portfolio.git .
 ```

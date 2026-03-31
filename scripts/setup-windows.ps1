@@ -23,5 +23,10 @@ foreach ($id in $tools) {
     winget install --id $id --source winget --silent --accept-package-agreements --accept-source-agreements
 }
 
+# 3. VS Code 拡張機能のインストール (WSLとDev Containers)
+Write-Host "🔌 Installing VS Code Extensions..." -ForegroundColor Yellow
+& code --install-extension ms-vscode-remote.remote-wsl --force
+& code --install-extension ms-vscode-remote.remote-containers --force
+
 Write-Host "`n✅ インストール作業が完了しました。" -ForegroundColor Green
 Write-Host "⚠️  重要: Docker Desktopを起動し、[Settings] > [Resources] > [WSL Integration] でUbuntuを有効にしてください。" -ForegroundColor Yellow

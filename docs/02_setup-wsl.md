@@ -5,7 +5,12 @@
 Windows側の準備ができたら、Ubuntu（Linux）の内部環境を最適化します。
 
 ## 1. セットアップスクリプトの実行
-Ubuntuのターミナルを起動し、以下のコマンドを順番に実行してください。
+Windowsキーを押して "Ubuntu" を検索して起動するか、PowerShellから以下を打ってターミナルを開きます。
+```PowerShell
+wsl
+```
+※もしUbuntuが起動しない場合は「wsl --install -d Ubuntu」を試してください。
+Ubuntuのターミナルを起動したら、以下のコマンドを順番に実行してください。
 
 1. **パッケージの更新**
 ```bash
@@ -16,7 +21,7 @@ sudo apt update && sudo apt upgrade -y
 
 # portfolio ディレクトリ内で実行
 ```bash
-./scripts/setup-wsl.sh
+bash ~/portfolio/scripts/setup-wsl.sh
 ```
 2. 設定の完全反映 (重要)
 設定をシステムに覚えさせるため、WSLを一度再起動します。
