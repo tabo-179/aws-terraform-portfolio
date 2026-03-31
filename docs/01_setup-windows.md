@@ -31,14 +31,17 @@ WSL(Ubuntu)側から Windows の PowerShell を呼び出して、一括インス
 
 1. Ubuntuのターミナルで以下を実行してください。
 ```bash
-cd ~/portfolio/scripts
-powershell.exe -ExecutionPolicy RemoteSigned -File ./setup-windows.ps1
+# ネットワーク越し（WSL領域）でも実行できるように Bypass を指定
+powershell.exe -ExecutionPolicy Bypass -File $(wslpath -w ~/portfolio/scripts/setup-windows.ps1)
 ```
 ※ 実行中、Windows側で許可を求められたら「はい」を選択してください。
 
 ## 3. Docker Desktop の設定
-1. Docker Desktop を起動し、[Settings] > [Resources] > [WSL Integration] を開く。
-2. Ubuntu のスイッチを ON にして [Apply & Restart] をクリック。
+1. Docker Desktop を起動する。
+※初回起動時のアンケートは適当でOKです。
+サインイン画面は「Continue without signing in」でスキップ可能ですが、将来的に自作イメージを公開する場合はアカウント作成を推奨します。
+2. ホーム画面の歯車アイコンから、[Settings] > [Resources] > [WSL Integration] を開く。
+3. Ubuntu のスイッチを ON にして [Apply & Restart] をクリック。
 
 ---
 👉 [次のステップ：02_setup-wsl.md へ進む](02_setup-wsl.md)
