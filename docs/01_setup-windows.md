@@ -16,7 +16,9 @@ wsl --install
 ```PowerShell
 wsl
 ```
+[!TIP]
 ※もしUbuntuが起動しない場合は「wsl --install -d Ubuntu」を試してください。
+
 4. ユーザー名を設定後、リポジトリをクローンします。
 ```bash
 # Ubuntuのターミナルで実行
