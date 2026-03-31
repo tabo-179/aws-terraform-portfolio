@@ -42,6 +42,7 @@ powershell.exe -ExecutionPolicy Bypass -File $(wslpath -w ~/portfolio/scripts/se
 ※初回起動時のアンケートは適当でOKです。
 
 サインイン画面は「Continue without signing in」でスキップ可能ですが、将来的に自作イメージを公開する場合はアカウント作成を推奨します。
+
 2. ホーム画面の歯車アイコンから、[Settings] > [Resources] > [WSL Integration] を開く。
 3. Ubuntu のスイッチを ON にして [Apply & Restart] をクリック。
 
