@@ -41,5 +41,6 @@ A. 一度上記の手順で開くと、次からは Windows側でVS Codeのア�
 （Docker Desktopの起動だけは忘れないでください）。
 
 Q. Dockerファイル（Dockerfile）を自分でビルドする必要はある？
+
 A. いいえ！VS Codeの「Dev Containers」機能が、devcontainer.json を読み取って自動的に Dockerfile から環境をビルドしてくれます。
 手動で docker build を打つ必要はありません。
