@@ -32,15 +32,14 @@ VS Code内のターミナル（Ctrl + @）でterraform -v や aws --version を�
 
 あとはコードを書くだけです！
 
+
 💡 よくある疑問
 
 Q. 次からはどうやって開けばいい？
 
-A. 一度上記の手順で開くと、次からは Windows側でVS Codeのアイコンをクリックするだけ で、「WSL接続 ➔ コンテナ起動」まで自動で連動して開くようになります
-
+A. 一度上記の手順で開くと、次からは Windows側でVS Codeのアイコンをクリックするだけ で、「WSL接続 ➔ コンテナ起動」まで自動で連動して開くようになります。
 （Docker Desktopの起動だけは忘れないでください）。
 
 Q. Dockerファイル（Dockerfile）を自分でビルドする必要はある？
 A. いいえ！VS Codeの「Dev Containers」機能が、devcontainer.json を読み取って自動的に Dockerfile から環境をビルドしてくれます。
-
 手動で docker build を打つ必要はありません。
