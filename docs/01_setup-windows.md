@@ -1,6 +1,6 @@
 # 01. Windows側のセットアップ手順
 
-[Step 01: Windows (今ここ)] -> [Step 02: WSL2] -> [Step 03: Docker]
+[**Step 01: Windows (今ここ)**] -> [Step 02: WSL2] -> [Step 03: Docker]
 
 このプロジェクトを動かすために必要な、Windows側の土台（WSL2, Docker, VS Code）を準備します。
 
