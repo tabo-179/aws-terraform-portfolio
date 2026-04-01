@@ -1,6 +1,7 @@
 {
   "name": "AWS-Terraform-Env",
   "build": { "dockerfile": "Dockerfile" },
+"workspaceFolder": "/workspaces/aws-terraform-portfolio",
   "customizations": {
     "vscode": {
       "extensions": [

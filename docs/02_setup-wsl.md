@@ -40,3 +40,6 @@ Ubuntu上で VS Code を開きます。
 code .
 ```
 VS Code起動後、右下に 「Reopen in Container」 と出たらクリックしてください。
+
+---
+👉 [次のステップ：03_setup-docker.md へ進む](03_setup-docker.md)
