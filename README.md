@@ -10,6 +10,12 @@
 - **再現性**: Dev Containersを採用し、どのマシンでも同一のTerraform/AWS CLIバージョンで動作することを保証。
 - **自動化**: Windows/WSLそれぞれのセットアップスクリプトにより、環境構築の工数を最小化。
 
+<h2 id="system-architecture">システム構成図</h2>
+
+<p align="center">
+  <img src="./images/architecture.png" alt="システム構成図" width="800">
+</p>
+
 ```mermaid
 graph TD
     subgraph Windows_Host ["Windows 11 (Host OS)"]
