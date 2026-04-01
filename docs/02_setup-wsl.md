@@ -1,6 +1,6 @@
 # 02. WSL2内部のセットアップ手順
 
-[Step 01: Windows (完了)] ➔ [**Step 02: WSL2 (今ここ)**]
+[Step 01: Windows (完了)] ➔ [**Step 02: WSL2 (今ここ)**] -> [Step 03: Docker]
 
 Windows側の準備ができたら、Ubuntu（Linux）の内部環境を最適化します。
 

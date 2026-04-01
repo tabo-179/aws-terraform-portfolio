@@ -1,5 +1,9 @@
 # 03. Dockerのセットアップ手順
 
+[Step 01: Windows (完了)] -> [Step 02: WSL2 (完了)] ➔ [**Step 03: Docker (今ここ)**]
+
+Ubuntu（Linux）の内部環境を最適化したら、terraformを利用するためのコンテナ（Docker）を準備します。
+
 ## 1. Docker Desktop の起動
 Dockerは手動で立ち上げる必要があります。
 
@@ -15,7 +19,6 @@ Ubuntu（WSL）を開き、プロジェクトフォルダへ移動します（�
 以下のコマンドで VS Code を開きます。
 
 ```
-Bash
 code .
 ```
 ここがポイント！
