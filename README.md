@@ -2,6 +2,7 @@
 
 このプロジェクトは、Terraformを使用してAWS上にポートフォリオインフラを構築するプロジェクトです。
 
+
 ## 🚀 技術ニュース「強制」要約デリバリー (Tech-Brief Delivery)
 技術記事を自動収集し、生成AI（Claude 3 Haiku）で「3行」に構造化要約して通知する、エンジニアのための情報収集効率化ツールです。
 
@@ -61,8 +62,10 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 
 🏗 インフラの堅牢性: Terraformの Outputs を活用し、インフラ設定値をアプリケーションへ安全に受け渡し。
 
+
 ## 開発環境の始め方
 1. docs内のセットアップ手順を参考に、自分のPCに環境を構築する。
+
 
 ## ディレクトリ構成 (Directory Structure)
 
@@ -106,10 +109,11 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 └── README.md                # 本ドキュメント
 ```
 
-## 構成図
+
 ## 開発環境の設計思想
 - **再現性**: Dev Containersを採用し、どのマシンでも同一のTerraform/AWS CLIバージョンで動作することを保証。
 - **自動化**: Windows/WSLそれぞれのセットアップスクリプトにより、環境構築の工数を最小化。
+
 
 <h2 id="system-architecture">システム構成図</h2>
 
