@@ -14,11 +14,13 @@
 🕒 圧倒的な時短効果 (Comparison)
 指定URL（例：QiitaのAIタグ等）をソースとした場合の比較：
 
-項目	手動で行う場合	本サービス（自動化）
-巡回	サイトを開き、新着か一読済みかを確認	EventBridgeが自動起動
-内容確認	全文を読み込み、要約を考える	Bedrock (AI) が3行で構造化要約
-通知	Slackへコピペして送信	SNS経由でSlackへ自動配信
-コスト	数分〜数十分の人的リソース	わずか数秒で完結
+| 項目 | 手動で行う場合 | **本サービス（自動化）** |
+| :--- | :--- | :--- |
+| **巡回** | サイトを開き、新着か一読済みかを確認 | **EventBridgeが自動起動** |
+| **内容確認** | 全文を読み込み、要約を考える | **Bedrock (AI) が3行で構造化要約** |
+| **通知** | Slackへコピペして送信 | **SNS経由でSlackへ自動配信** |
+| **コスト** | 数分〜数十分の人的リソース | **わずか数秒で完結** |
+
 2. 開発の背景・目的
 課題: 情報過多による「積読」の増加と、受動的な情報収集の難しさ。
 
@@ -29,20 +31,22 @@
 3. システム構成 (Architecture)
 12ヶ月経過後も低コストで維持できる、持続可能なアーキテクチャを採用しています。
 
-サービス	役割	無料枠・コスト工夫
-EventBridge	スケジューラー	100万イベント/月まで無料
-AWS Lambda	収集・要約ロジック	100万リクエスト/月まで無料
-Amazon Bedrock	AI記事要約	Claude 3 Haiku使用で極小課金
-DynamoDB	送信済み記事の管理	25GBまで永久無料
-Amazon SNS	Slack/Email通知	10万通知/月まで無料
-🛠 使用技術
-Language: Python 3.12
+### 3. システム構成 (Architecture)
+AWSの無料枠を最大限に活かし、12ヶ月経過後も低コストで維持できる構成を採用しています。
 
-IaC: Terraform (HCL)
+| サービス | 役割 | 無料枠・コスト工夫 |
+| :--- | :--- | :--- |
+| **EventBridge** | 定期実行スケジューラー | 100万イベント/月まで無料 |
+| **AWS Lambda** | 記事取得・要約ロジック | 100万リクエスト/月まで無料 |
+| **Amazon Bedrock** | AI記事要約 | Claude 3 Haiku使用で極小課金 |
+| **DynamoDB** | 送信済み記事の管理 | 25GBまで永久無料 |
+| **Amazon SNS** | Slack/Email通知 | 10万通知/月まで無料 |
 
-CI/CD: GitHub Actions
-
-AI Model: Anthropic Claude 3 Haiku (via Amazon Bedrock)
+### 🛠 使用技術
+- **Language:** Python 3.12
+- **IaC:** Terraform (HCL)
+- **CI/CD:** GitHub Actions
+- **AI Model:** Anthropic Claude 3 Haiku (via Amazon Bedrock)
 
 4. チーム開発フロー (2名体制)
 実務に近い開発プロセスを導入しています。
