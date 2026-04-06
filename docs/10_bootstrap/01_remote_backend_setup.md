@@ -18,7 +18,7 @@ terraform apply
 ```
 
 ### 4. 開発環境（Dev）の初期化
-infra/envs/dev/backend.tf を作成し、S3 バケット名等のバックエンド設定を記述します。
+`infra/envs/dev/backend.tf` を作成し、S3 バケット名等のバックエンド設定を記述します。
 その後、バックエンドを有効化します。
 
 ```
