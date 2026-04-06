@@ -1,7 +1,7 @@
 {
   "name": "AWS-Terraform-Env",
   "build": { "dockerfile": "Dockerfile" },
-"workspaceFolder": "/workspaces/aws-terraform-portfolio",
+  "workspaceFolder": "/workspaces/aws-terraform-portfolio",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -13,5 +13,11 @@
       ]
     }
   },
-  "remoteUser": "vscode"
+  "remoteUser": "vscode",
+  "mounts": [
+    "source=${localEnv:HOME}/.aws,target=/home/vscode/.aws,type=bind,consistency=cached"
+  ],
+  "containerEnv": {
+    "AWS_PROFILE": "sso-admin"
+  }
 }
