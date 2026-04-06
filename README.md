@@ -69,7 +69,7 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 本プロジェクトのリポジトリ構成は以下の通りです。
 実務的な運用を想定し、環境（dev/prod）の分離と、IaC（Terraform）のモジュール化を徹底しています。
 
-```text
+```
 .
 ├── .devcontainer/           # 開発環境定義 (Dev Containers)
 │   ├── devcontainer.json    # VS Code設定（拡張機能、Linter自動実行など）
@@ -78,16 +78,29 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 │   └── workflows/
 │       └── terraform.yml    # GitHub ActionsによるインフラCI/CDパイプライン
 ├── docs/                    # ドキュメント・設計図
-│   ├── architecture.drawio  # システム構成図（Draw.io形式）
-│   └── setup-guide.md       # 詳細なセットアップ手順書
+│   ├── 00_setup/            # ローカルPC側のセットアップ手順
+│   │   ├── 00_concept.md
+│   │   ├── 01_setup-windows.md
+│   │   ├── 02_setup-wsl.md
+│   │   └── 03_setup-docker.md
+│   ├── 10_bootstrap/        # プロジェクト初期基盤の構築手順
+│   │   └── 01_remote_backend_setup.md # S3/DynamoDBによるState管理の構築フロー
+│   ├── 20_development/      # 日々の開発・運用フロー（現在は空）
+│   │   └── .gitkeep
+│   └── architecture.drawio  # システム構成図（Draw.io形式）
 ├── images/                  # README等で使用する画像
 │   └── architecture.png     # システム構成図（画像形式）
 ├── infra/                   # インフラ定義 (Terraform)
+│   ├── bootstrap/           # 初期セットアップ用（S3/DynamoDB作成）
+│   │   ├── main.tf          # State保存用S3・ロック用DynamoDBの定義
+│   │   ├── terraform.tfvars
+│   │   └── variables.tf
 │   ├── envs/                # 環境別設定
 │   │   ├── dev/             # 開発環境 (Development)
 │   │   │   ├── backend.tf   # tfstateのS3バックエンド設定（dev専用パス）
 │   │   │   ├── main.tf      # 各モジュールの呼び出し
-│   │   │   └── terraform.tfvars # dev環境用変数
+│   │   │   ├── terraform.tfvars # dev環境用変数
+│   │   │   └── variables.tf
 │   │   └── prod/            # 本番環境 (Production)
 │   │       ├── backend.tf   # tfstateのS3バックエンド設定（prod専用パス）
 │   │       ├── main.tf      # 各モジュールの呼び出し
