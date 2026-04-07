@@ -1,0 +1,57 @@
+name: "Terraform CI"
+
+on:
+  push:
+    branches: [ "main", "dev" ]
+  pull_request:
+    branches: [ "main", "dev" ]
+
+jobs:
+  terraform-static-analysis:
+    name: "Linter & Security Scan"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.0"
+
+      # 1. フォーマットチェック
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+        working-directory: .
+
+      # 2. TFLint の実行
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: v0.50.0
+
+      - name: Init TFLint
+        run: tflint --init
+        working-directory: .
+
+      - name: Run TFLint
+        run: tflint -f compact
+        working-directory: .
+
+      # 3. tfsec によるセキュリティスキャン
+      - name: Run tfsec
+        uses: aquasecurity/tfsec-action@v1.0.0
+        with:
+          working_directory: .
+
+      # 4. 構文の論理チェック (AWS認証なしで実行)
+      # backend=false を指定することで、S3バケットへの接続をスキップして検証
+      - name: Terraform Init & Validate
+        run: |
+          terraform init -backend=false
+          terraform validate
+        working-directory: ./infra/envs/dev
