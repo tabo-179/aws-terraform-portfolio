@@ -1,13 +1,46 @@
-# Terraform
-.terraform/
-*.tfstate
-*.tfstate.backup
-.terraform.lock.hcl
+# ==========================================
+# Terraform (インフラ関連)
+# ==========================================
+**/.terraform/*
 
-# Python
+# Stateファイル (S3 Backendを使っているのでローカルには不要)
+*.tfstate
+*.tfstate.*
+errored.tfstate
+
+# 変数・機密情報
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# 実行プラン・ログ
+*.tfplan
+crash.log
+crash.*.log
+
+# ==========================================
+# Python / Lambda (アプリ関連)
+# ==========================================
 __pycache__/
 *.py[cod]
+*$py.class
 .venv/
+env/
+venv/
+.env
+.pytest_cache/
+.coverage
+htmlcov/
 
-# AWS CLI
+# ==========================================
+# System / IDE / AWS (環境依存)
+# ==========================================
+.DS_Store
+._*
 .aws/
+.vscode/
+# VS Code内の設定を共有したい場合は以下をコメントアウト
+# !.vscode/settings.json

@@ -4,13 +4,14 @@ provider "aws" {
 
 # State保存用S3バケット
 resource "aws_s3_bucket" "tfstate_storage" {
-  bucket = "tech-brief-dev-tfstate" # 物理名：ハイフン
+  bucket = var.state_bucket_name
   
   lifecycle {
     prevent_destroy = true
   }
 }
 
+# (versioning設定はそのまま)
 resource "aws_s3_bucket_versioning" "tfstate_versioning" {
   bucket = aws_s3_bucket.tfstate_storage.id
   versioning_configuration {
@@ -20,8 +21,8 @@ resource "aws_s3_bucket_versioning" "tfstate_versioning" {
 
 # ロック制御用DynamoDB
 resource "aws_dynamodb_table" "tfstate_lock" {
-  name           = "tech-brief-dev-tfstate-lock"
-  billing_mode   = "PAY_PER_REQUEST" # 無料枠・コスト意識
+  name           = var.state_lock_table_name
+  billing_mode   = "PAY_PER_REQUEST"
   hash_key       = "LockID"
 
   attribute {

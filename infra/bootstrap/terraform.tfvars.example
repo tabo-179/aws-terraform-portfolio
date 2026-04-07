@@ -1,0 +1,3 @@
+# 作成したいバケット名とテーブル名を指定
+state_bucket_name     = "tech-brief-dev-tfstate"
+state_lock_table_name = "tech-brief-dev-tfstate-lock"
