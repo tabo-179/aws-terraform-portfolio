@@ -11,6 +11,15 @@ resource "aws_s3_bucket" "tfstate_storage" {
   }
 }
 
+# バケットを全世界公開から守る設定
+resource "aws_s3_bucket_public_access_block" "tfstate_storage_block" {
+  bucket                  = aws_s3_bucket.tfstate_storage.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
 # (versioning設定はそのまま)
 resource "aws_s3_bucket_versioning" "tfstate_versioning" {
   bucket = aws_s3_bucket.tfstate_storage.id
@@ -24,6 +33,11 @@ resource "aws_dynamodb_table" "tfstate_lock" {
   name         = var.state_lock_table_name
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "LockID"
+
+#サーバー側の暗号化を有効化
+  server_side_encryption {
+    enabled = true
+  }
 
   attribute {
     name = "LockID"
