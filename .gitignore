@@ -41,6 +41,7 @@ htmlcov/
 .DS_Store
 ._*
 .aws/
-.vscode/
-# VS Code内の設定を共有したい場合は以下をコメントアウト
+
+# VS Code内の設定を共有したいので「settings.json」のみ例外設定
+.vscode/*
 !.vscode/settings.json
