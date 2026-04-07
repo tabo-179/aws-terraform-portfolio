@@ -34,7 +34,7 @@ resource "aws_dynamodb_table" "tfstate_lock" {
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "LockID"
 
-#サーバー側の暗号化を有効化
+  #サーバー側の暗号化を有効化
   server_side_encryption {
     enabled = true
   }

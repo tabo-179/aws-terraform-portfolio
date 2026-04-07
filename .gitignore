@@ -43,4 +43,4 @@ htmlcov/
 .aws/
 .vscode/
 # VS Code内の設定を共有したい場合は以下をコメントアウト
-# !.vscode/settings.json
+!.vscode/settings.json
