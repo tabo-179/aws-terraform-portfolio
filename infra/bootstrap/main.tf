@@ -13,11 +13,11 @@ resource "aws_s3_bucket" "tfstate_storage" {
 }
 
 # S3のサーバー側暗号化設定
+#tfsec:ignore:aws-s3-encryption-customer-key
 resource "aws_s3_bucket_server_side_encryption_configuration" "tfstate_storage_crypto" {
   bucket = aws_s3_bucket.tfstate_storage.id
 
   rule {
-    #tfsec:ignore:aws-s3-encryption-customer-key
     apply_server_side_encryption_by_default {
       sse_algorithm = "AES256"
     }
@@ -42,12 +42,12 @@ resource "aws_s3_bucket_versioning" "tfstate_versioning" {
 }
 
 # ロック制御用DynamoDB
+#tfsec:ignore:aws-dynamodb-table-customer-key
 resource "aws_dynamodb_table" "tfstate_lock" {
   name         = var.state_lock_table_name
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "LockID"
 
-  #tfsec:ignore:aws-dynamodb-table-customer-key
   server_side_encryption {
     enabled = true
   }
