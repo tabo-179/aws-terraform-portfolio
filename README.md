@@ -100,15 +100,19 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 │   │   └── .terraform.lock.hcl # プロバイダーのバージョン固定
 │   ├── envs/                # 環境別設定
 │   │   ├── dev/             # 開発環境 (Development)
-│   │   │   ├── backend.tf   # tfstateのS3バックエンド設定（dev専用パス）
-│   │   │   ├── main.tf      # 各モジュールの呼び出し
-│   │   │   ├── terraform.tfvars.example # 設定サンプル (実体はGit管理外)
+│   │   │   ├── backend.tf   # tfstateのS3バックエンド設定（dev専用パス・SSOプロファイル対応）
+│   │   │   ├── main.tf      # 各モジュールの呼び出し（プロバイダー・バージョン固定含む）
+│   │   │   ├── locals.tf    # 環境名とプロジェクト名からリソース物理名を自動生成
+│   │   │   ├── outputs.tf   # 構築後のリソース名・ARNを自動表示（Python連携用）
+│   │   │   ├── terraform.tfvars.example # 環境名(dev)指定による自動命名を想定したサンプル
 │   │   │   ├── variables.tf # sensitive設定等を含む変数定義
-│   │   │   └── .terraform.lock.hcl # プロバイダーのバージョン固定
+│   │   │   └── .terraform.lock.hcl # プロバイダーのバージョン固定 (v5.x系に準拠)
 │   │   └── prod/            # 本番環境 (Production)
 │   │       ├── backend.tf   # tfstateのS3バックエンド設定（prod専用パス）
 │   │       ├── main.tf      # 各モジュールの呼び出し
-│   │       ├── terraform.tfvars.example # 設定サンプル (実体はGit管理外)
+│   │       ├── locals.tf    # devと共通のロジックで本番用物理名を生成
+│   │       ├── outputs.tf   # 本番環境のリソース情報出力
+│   │       ├── terraform.tfvars.example # 環境名(prod)指定用の設定サンプル
 │   │       └── variables.tf # devと共通の変数定義
 │   └── modules/             # 再利用可能なコンポーネント
 │       ├── dynamodb/        # DynamoDBリソース定義

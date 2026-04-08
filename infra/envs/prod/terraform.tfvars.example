@@ -1,36 +1,28 @@
 # ==========================================
-# tech-brief-delivery: 設定サンプル (.tfvars.example)
-# 実際の値（Webhook URL等）を記入して terraform.tfvars として保存してください
+# tech-brief-delivery: 環境別設定サンプル (.tfvars.example)
+# 実際の値を記入して terraform.tfvars として保存してください
 # ==========================================
 
 # 1. 基本設定
-# リソース名のプレフィックスに使用 (例: tech-brief-dev-lambda)
+# リソース名のベースになります (例: tech-brief)
 project_name = "tech-brief"
 
 # 環境名 (dev / prod)
-environment = "dev"
+# この値によってリソースの物理名が自動で決定されます
+environment = "prod"
 
 # 2. 通知設定
 # SlackのIncoming Webhook URL
-# 取得元: https://api.slack.com/apps
-slack_webhook_url = "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX"
+slack_webhook_url = "https://hooks.slack.com/services/..."
 
 # 3. 実行スケジュール設定
-# cron(分 時 日 月 曜日 年) ※すべてUTC指定
-# 以下の例は日本時間 毎日午前8時 (UTC 23:00) 実行
+# 日本時間 毎日午前8時 (UTC 23:00) 実行
 schedule_expression = "cron(0 23 * * ? *)"
 
 # 4. リソーススペック・AI設定
-# Lambdaのメモリ割り当て (MB)
 lambda_memory_size = 128
-
-# CloudWatch Logs の保持期間 (日)
 log_retention_days = 7
+ai_model_id        = "anthropic.claude-3-haiku-20240307-v1:0"
 
-# 使用する生成AIのモデルID (Amazon Bedrock)
-# 例: anthropic.claude-3-haiku-20240307-v1:0
-ai_model_id = "anthropic.claude-3-haiku-20240307-v1:0"
-
-# 5. アプリケーション設定 (必要に応じて)
-# 記事を取得する対象のタグやキーワード
+# 5. アプリケーション設定
 target_tags = ["aws", "python", "terraform"]

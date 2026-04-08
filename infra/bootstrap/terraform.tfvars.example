@@ -1,3 +1,12 @@
-# 作成したいバケット名とテーブル名を指定
-state_bucket_name     = "tech-brief-dev-tfstate"
-state_lock_table_name = "tech-brief-dev-tfstate-lock"
+# ==========================================
+# tech-brief-delivery: Bootstrap設定サンプル (.tfvars.example)
+# 実際の値を記入して terraform.tfvars として保存してください
+# ==========================================
+
+# 1. 基本設定
+# リソース名のプレフィックスに使用します (例: tech-brief)
+# S3バケット名やDynamoDB名はこの値を元に自動生成されます
+project_name = "tech-brief"
+
+# 環境名 (基本的には dev でOK)
+environment  = "dev"
