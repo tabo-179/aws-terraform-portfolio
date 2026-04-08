@@ -74,9 +74,11 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 ├── .devcontainer/           # 開発環境定義 (Dev Containers)
 │   ├── devcontainer.json    # VS Code設定（拡張機能、Linter自動実行など）
 │   └── Dockerfile           # 開発用コンテナイメージ（Terraform, Python, AWS CLI同梱）
+├── .vscode/                 # VS Code プロジェクト設定
+│   └── settings.json        # 保存時の自動整形(terraform fmt)・構文チェック設定
 ├── .github/                 # CI/CD設定
 │   └── workflows/
-│       └── terraform.yml    # GitHub ActionsによるインフラCI/CDパイプライン
+│       └── terraform.yml    # GitHub ActionsによるインフラCI/CD（Linter・セキュリティ走査含む）
 ├── docs/                    # ドキュメント・設計図
 │   ├── 00_setup/            # ローカルPC側のセットアップ手順
 │   │   ├── 00_concept.md
@@ -92,22 +94,22 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 │   └── architecture.png     # システム構成図（画像形式）
 ├── infra/                   # インフラ定義 (Terraform)
 │   ├── bootstrap/           # 初期セットアップ用（S3/DynamoDB作成）
-│   │   ├── main.tf          # State保存用S3・ロック用DynamoDBの定義
-│   │   ├── terraform.tfvars.example #  設定サンプル (実体はGit管理外)
-│   │   ├── variables.tf     #  変数定義の追加
-│   │   └── .terraform.lock.hcl #  プロバイダーのバージョン固定
+│   │   ├── main.tf          # State保存用S3・ロック用DynamoDB（暗号化・リカバリ設定済）
+│   │   ├── terraform.tfvars.example # 設定サンプル (実体はGit管理外)
+│   │   ├── variables.tf     # 変数定義の追加
+│   │   └── .terraform.lock.hcl # プロバイダーのバージョン固定
 │   ├── envs/                # 環境別設定
 │   │   ├── dev/             # 開発環境 (Development)
 │   │   │   ├── backend.tf   # tfstateのS3バックエンド設定（dev専用パス）
 │   │   │   ├── main.tf      # 各モジュールの呼び出し
-│   │   │   ├── terraform.tfvars.example #  設定サンプル (実体はGit管理外)
-│   │   │   ├── variables.tf #  sensitive設定等を含む変数定義
-│   │   │   └── .terraform.lock.hcl #  プロバイダーのバージョン固定
+│   │   │   ├── terraform.tfvars.example # 設定サンプル (実体はGit管理外)
+│   │   │   ├── variables.tf # sensitive設定等を含む変数定義
+│   │   │   └── .terraform.lock.hcl # プロバイダーのバージョン固定
 │   │   └── prod/            # 本番環境 (Production)
 │   │       ├── backend.tf   # tfstateのS3バックエンド設定（prod専用パス）
 │   │       ├── main.tf      # 各モジュールの呼び出し
-│   │       ├── terraform.tfvars.example #  設定サンプル (実体はGit管理外)
-│   │       └── variables.tf #  devと共通の変数定義
+│   │       ├── terraform.tfvars.example # 設定サンプル (実体はGit管理外)
+│   │       └── variables.tf # devと共通の変数定義
 │   └── modules/             # 再利用可能なコンポーネント
 │       ├── dynamodb/        # DynamoDBリソース定義
 │       ├── lambda/          # Lambda関数・IAMロール定義
@@ -118,8 +120,8 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 ├── src/                     # アプリケーションコード (Python)
 │   ├── lambda_function.py   # 技術記事取得・要約・通知ロジック本体
 │   └── requirements.txt     # Python依存ライブラリリスト
-├── .gitattributes           #  改行コードの自動正規化設定
-├── .gitignore               #  除外設定の強化（tfvars、plan、pycache等）
+├── .gitattributes           # 改行コードの自動正規化設定
+├── .gitignore               # 除外設定の強化（tfvars、plan、pycache等。特定設定のみ許可）
 └── README.md                # 本ドキュメント（セットアップ手順を記載）
 ```
 
