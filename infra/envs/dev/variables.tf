@@ -1,10 +1,6 @@
-# ==========================================
-# 変数定義 (variables.tf)
-# ==========================================
-
 # 1. 基本設定
 variable "project_name" {
-  description = "プロジェクト名。リソースの命名に使用します。"
+  description = "プロジェクト名"
   type        = string
 }
 
@@ -17,7 +13,7 @@ variable "environment" {
 variable "slack_webhook_url" {
   description = "Slack通知用のIncoming Webhook URL"
   type        = string
-  sensitive   = true # ログに値が表示されないようにする重要な設定
+  sensitive   = true
 }
 
 # 3. 実行スケジュール設定
@@ -30,16 +26,19 @@ variable "schedule_expression" {
 variable "lambda_memory_size" {
   description = "Lambda関数のメモリサイズ"
   type        = number
+  default     = 128
 }
 
 variable "log_retention_days" {
   description = "CloudWatch Logsの保持期間"
   type        = number
+  default     = 7
 }
 
 variable "ai_model_id" {
   description = "Amazon Bedrockで使用するAIモデルのID"
   type        = string
+  default     = "anthropic.claude-3-haiku-20240307-v1:0"
 }
 
 # 5. アプリケーション設定
