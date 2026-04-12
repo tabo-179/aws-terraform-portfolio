@@ -1,5 +1,5 @@
 {
-  "name": "AWS-Terraform-Env",
+  "name": "Tech-Brief-Dev-Env",
   "build": { "dockerfile": "Dockerfile" },
   "workspaceFolder": "/workspaces/aws-terraform-portfolio",
   "customizations": {
@@ -8,9 +8,19 @@
         "hashicorp.terraform",
         "tflinter.tflint",
         "amazonwebservices.aws-toolkit-vscode",
-        "ms-azuretools.vscode-docker",
+        "charliermarsh.ruff", // Pythonの爆速リンター
+        "ms-python.python",   // Python標準
+        "github.vscode-github-actions", // CI/CD確認用
         "tfsec.tfsec"
-      ]
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.codeActionsOnSave": { "source.fixAll.ruff": "always" }
+        },
+        "terraform.languageServer.terraform.path": "terraform"
+      }
     }
   },
   "remoteUser": "vscode",
@@ -18,6 +28,6 @@
     "source=${localEnv:HOME}/.aws,target=/home/vscode/.aws,type=bind,consistency=cached"
   ],
   "containerEnv": {
-    "AWS_PROFILE": "sso-admin"
+    "AWS_PROFILE": "sso-admin" 
   }
 }

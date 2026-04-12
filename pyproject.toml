@@ -1,0 +1,10 @@
+[tool.ruff]
+# 1行の最大文字数
+line-length = 100
+# ターゲットとするPythonバージョン
+target-version = "py312"
+
+[tool.ruff.lint]
+# チェックするルールの種類（標準的なものを指定）
+select = ["E", "F", "I"]
+fixable = ["ALL"]
