@@ -52,6 +52,11 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 
 標準化: リソース命名規則 [プロジェクト名]-[環境]-[役割] の徹底。
 
+## 📏 命名規則とガードレール (Naming & Guardrails)
+本プロジェクトでは、ヒューマンエラーを排除するため、Terraformのコード (`locals.tf`) によって物理名を強制生成するガードレールを導入しています。
+
+詳細なルールや実装方法は、[開発ガイドライン：命名規則](docs/20_development/CONTRIBUTING.md#naming-rules) を参照してください。
+
 ### 5. こだわりポイント (Portfolio Score)
 💰 徹底したコスト意識: アイドルコスト0円を実現するサーバーレス構成。
 
