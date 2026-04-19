@@ -90,9 +90,9 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 │   ├── 20_development/      # 日々の開発・運用フロー（開発サイクルとデプロイ手順）
 │   └── architecture.drawio  # システム構成図（Draw.io形式）
 │   └── architecture2.drawio
-│   └── architecture2.png
 ├── images/                  # README等で使用する画像
 │   └── architecture.png     # システム構成図（画像形式）
+│   └── architecture2.png
 ├── infra/                   # インフラ定義 (Terraform)
 │   ├── bootstrap/           # 初期セットアップ用（S3/DynamoDB作成）
 │   │   ├── main.tf          # State保存用S3・ロック用DynamoDB（暗号化・リカバリ設定済）
