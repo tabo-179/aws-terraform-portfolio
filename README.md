@@ -89,6 +89,8 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 │   ├── 10_bootstrap/        # プロジェクト初期基盤の構築手順
 │   ├── 20_development/      # 日々の開発・運用フロー（開発サイクルとデプロイ手順）
 │   └── architecture.drawio  # システム構成図（Draw.io形式）
+│   └── architecture2.drawio
+│   └── architecture2.png
 ├── images/                  # README等で使用する画像
 │   └── architecture.png     # システム構成図（画像形式）
 ├── infra/                   # インフラ定義 (Terraform)
@@ -141,6 +143,10 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 
 <p align="center">
   <img src="./images/architecture.png" alt="システム構成図" width="800">
+</p>
+
+<p align="center">
+  <img src="./images/architecture2.png" alt="システム構成図" width="800">
 </p>
 
 ```mermaid
