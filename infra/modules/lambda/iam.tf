@@ -53,7 +53,7 @@ resource "aws_iam_role_policy" "lambda_sns" {
     Version = "2012-10-17"
     Statement = [
       {
-        Effect = "Allow"
+        Effect   = "Allow"
         Action   = "sns:Publish"
         Resource = var.sns_topic_arn
       }
@@ -70,7 +70,7 @@ resource "aws_iam_role_policy" "lambda_bedrock" {
       {
         Effect   = "Allow"
         Action   = "bedrock:InvokeModel" # Claudeなどのモデルを呼び出す権限
-        Resource = "*" # モデルのARN（リージョンによって異なるため一旦全許可）
+        Resource = "*"                   # モデルのARN（リージョンによって異なるため一旦全許可）
       }
     ]
   })

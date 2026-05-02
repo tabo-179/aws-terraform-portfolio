@@ -33,3 +33,13 @@ variable "dynamodb_table_name" {
   type        = string
   description = "DynamoDBのテーブル名（環境変数用）"
 }
+
+variable "target_rss_url" {
+  type        = string
+  description = "取得対象のRSSフィードURL"
+}
+
+variable "summary_tone" {
+  type        = string
+  description = "AIによる要約のトーン設定"
+}

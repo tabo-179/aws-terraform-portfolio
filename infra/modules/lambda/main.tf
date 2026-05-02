@@ -10,7 +10,7 @@ data "archive_file" "lambda_source" {
 resource "aws_cloudwatch_log_group" "this" {
   # ロググループ名は必ず /aws/lambda/[関数名] にする必要があります
   name              = "/aws/lambda/${var.function_name}"
-  retention_in_days = 7  # 7日間で自動削除（コスト削減のガードレール）
+  retention_in_days = 7 # 7日間で自動削除（コスト削減のガードレール）
 }
 
 # --- Lambda関数 ---
@@ -29,12 +29,12 @@ resource "aws_lambda_function" "this" {
 
   environment {
     variables = {
-      PROJECT_NAME  = var.project_name
-      ENVIRONMENT   = var.environment
-      AI_MODEL_ID   = var.ai_model_id
-      SNS_TOPIC_ARN = var.sns_topic_arn
-      # もしDynamoDBテーブル名もPythonで使うなら追加
-      # DYNAMODB_TABLE_NAME = var.dynamodb_table_name 
+      PROJECT_NAME   = var.project_name
+      ENVIRONMENT    = var.environment
+      AI_MODEL_ID    = var.ai_model_id
+      SNS_TOPIC_ARN  = var.sns_topic_arn
+      TARGET_RSS_URL = var.target_rss_url
+      SUMMARY_TONE   = var.summary_tone
     }
   }
 }

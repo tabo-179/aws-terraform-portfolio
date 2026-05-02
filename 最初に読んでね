@@ -8,6 +8,7 @@
 【メイン】記事取得、要約、保存、通知のPythonロジックをここに書いてください。
 コーディングの参考として「lambda_function.py.example」を置いているので、
 必要に応じて参照しつつ進めて下さい。
+※外部ライブラリを追加したい時は src/requirements.txt に追記して下さい。
 
 ・infra/envs/dev/terraform.tfvars
 【微調整】要約のトーンや取得URLなど、アプリの挙動を外から変えたい時に編集してください。
