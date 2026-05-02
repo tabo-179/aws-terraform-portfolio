@@ -47,4 +47,8 @@ module "lambda" {
 
   # SNSモジュールからARNを受け取る
   sns_topic_arn = module.sns.topic_arn
+
+  # DynamoDBモジュールからARNと名前を受け取る
+  dynamodb_table_arn  = module.dynamodb.table_arn
+  dynamodb_table_name = module.dynamodb.table_name
 }
