@@ -27,7 +27,7 @@ resource "aws_lambda_function" "this" {
   # ロググループが先に作られるように依存関係を明示
   depends_on = [aws_cloudwatch_log_group.this]
 
-environment {
+  environment {
     variables = {
       project_name        = var.project_name
       environment         = var.environment
