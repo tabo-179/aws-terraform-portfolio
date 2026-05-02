@@ -27,14 +27,15 @@ resource "aws_lambda_function" "this" {
   # ロググループが先に作られるように依存関係を明示
   depends_on = [aws_cloudwatch_log_group.this]
 
-  environment {
+environment {
     variables = {
-      PROJECT_NAME   = var.project_name
-      ENVIRONMENT    = var.environment
-      AI_MODEL_ID    = var.ai_model_id
-      SNS_TOPIC_ARN  = var.sns_topic_arn
-      TARGET_RSS_URL = var.target_rss_url
-      SUMMARY_TONE   = var.summary_tone
+      project_name        = var.project_name
+      environment         = var.environment
+      ai_model_id         = var.ai_model_id
+      sns_topic_arn       = var.sns_topic_arn
+      target_rss_url      = var.target_rss_url
+      summary_tone        = var.summary_tone
+      dynamodb_table_name = var.dynamodb_table_name
     }
   }
 }
