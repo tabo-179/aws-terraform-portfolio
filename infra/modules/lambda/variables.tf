@@ -23,3 +23,13 @@ variable "sns_topic_arn" {
   type        = string
   description = "通知先SNSのARN"
 }
+
+variable "dynamodb_table_arn" {
+  type        = string
+  description = "DynamoDBのテーブルARN（IAMポリシー用）"
+}
+
+variable "dynamodb_table_name" {
+  type        = string
+  description = "DynamoDBのテーブル名（環境変数用）"
+}
