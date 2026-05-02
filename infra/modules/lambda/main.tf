@@ -25,8 +25,6 @@ resource "aws_lambda_function" "this" {
       SNS_TOPIC_ARN = var.sns_topic_arn # SNS連携用に追加
     }
   }
-
-  tags = var.tags
 }
 
 # --- IAMロール (最小構成) ---

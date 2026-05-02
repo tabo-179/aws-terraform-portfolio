@@ -19,10 +19,6 @@ variable "ai_model_id" {
   type = string
 }
 
-variable "tags" {
-  type = map(string)
-}
-
 variable "sns_topic_arn" {
   type        = string
   description = "通知先SNSのARN"

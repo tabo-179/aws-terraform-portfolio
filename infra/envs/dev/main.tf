@@ -13,6 +13,10 @@ terraform {
 provider "aws" {
   region  = "ap-northeast-1"
   profile = "sso-admin"
+  # 全リソースに付与されるタグ
+  default_tags {
+    tags = local.common_tags
+  }
 }
 
 # ----------------------------------------------------------------
@@ -23,14 +27,12 @@ provider "aws" {
 module "sns" {
   source     = "../../modules/sns"
   topic_name = local.sns_topic_name
-  tags       = local.common_tags
 }
 
 # --- 2. DynamoDB ---
 module "dynamodb" {
   source     = "../../modules/dynamodb"
   table_name = local.dynamodb_table_name
-  tags       = local.common_tags
 }
 
 # --- 3. Lambda (統合版) ---
@@ -45,6 +47,4 @@ module "lambda" {
 
   # SNSモジュールからARNを受け取る
   sns_topic_arn = module.sns.topic_arn
-
-  tags = local.common_tags
 }
