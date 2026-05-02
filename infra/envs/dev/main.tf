@@ -51,6 +51,10 @@ module "lambda" {
   # DynamoDBモジュールからARNと名前を受け取る
   dynamodb_table_arn  = module.dynamodb.table_arn
   dynamodb_table_name = module.dynamodb.table_name
+
+  # Python側に渡す環境変数を追加
+  target_rss_url = var.target_rss_url
+  summary_tone   = var.summary_tone
 }
 
 # --- Eventbridge ---

@@ -1,0 +1,38 @@
+# ==========================================
+# コーディングの参考として「lambda_function.py.example」を置いているので、
+# 必要に応じて参照しつつ進めて下さい。
+# ==========================================
+
+import os
+import boto3
+import json
+
+# インフラ（Terraform）側で設定した環境変数を取得
+# これにより、アプリ担当は「AWSリソースの名前」を意識しなくて済む
+DYNAMODB_TABLE = os.environ.get('DYNAMODB_TABLE_NAME')
+SNS_TOPIC_ARN  = os.environ.get('SNS_TOPIC_ARN')
+AI_MODEL_ID    = os.environ.get('AI_MODEL_ID')
+SUMMARY_TONE   = os.environ.get('SUMMARY_TONE', '標準的') # 遊び心設定
+
+def lambda_handler(event, context):
+    """
+    アプリ担当様へ：
+    ここがエントリーポイントです。EventBridgeから叩かれると動き出します。
+    """
+    print(f"要約を開始します。トーン設定: {SUMMARY_TONE}")
+    
+    # 1. 記事を取得するロジック（ここにアプリ担当様のこだわりを！）
+    target_url = os.environ.get('TARGET_RSS_URL')
+    print(f"ターゲットURL: {target_url}")
+    
+    # 2. Bedrockを叩いて要約（Bedrock権限はインフラ側で付与済み）
+    # bedrock = boto3.client('bedrock-runtime')
+    # ...要約ロジック...
+    
+    # 3. DynamoDBへ保存 & SNS通知
+    # インフラ担当（私）が作った「箱」へデータを流し込む工程です
+    
+    return {
+        'statusCode': 200,
+        'body': json.dumps('要約・通知が完了しました！')
+    }

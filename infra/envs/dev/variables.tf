@@ -46,3 +46,15 @@ variable "target_tags" {
   description = "記事取得の対象となるタグのリスト"
   type        = list(string)
 }
+
+variable "target_rss_url" {
+  type        = string
+  default     = "https://aws.amazon.com/jp/about-aws/whats-new/recent/feed/"
+  description = "取得対象の記事フィードURL"
+}
+
+variable "summary_tone" {
+  type        = string
+  default     = "プロフェッショナルかつ簡潔に"
+  description = "AIによる要約のトーン設定"
+}
