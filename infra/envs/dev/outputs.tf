@@ -12,3 +12,8 @@ output "sns_topic_name" {
   value       = module.sns.topic_name
   description = "実際に作成されたSNSトピックの名前"
 }
+
+output "summarizer_schedule_name" {
+  value = module.eventbridge.event_rule_name
+  description = "実際に作成されたEventBridgeルールの名前"
+}

@@ -52,3 +52,12 @@ module "lambda" {
   dynamodb_table_arn  = module.dynamodb.table_arn
   dynamodb_table_name = module.dynamodb.table_name
 }
+
+# --- Eventbridge ---
+module "eventbridge" {
+  source = "../../modules/eventbridge"
+
+  lambda_function_arn  = module.lambda.function_arn
+  lambda_function_name = module.lambda.function_name
+  schedule_expression  = "cron(0 9 * * ? *)" # 例えば毎日午前9時（JTC/UTCの考慮は必要）
+}

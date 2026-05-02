@@ -80,57 +80,58 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 │   ├── devcontainer.json    # VS Code設定（拡張機能、Linter自動実行など）
 │   └── Dockerfile           # 開発用コンテナイメージ（Terraform, Python, AWS CLI同梱）
 ├── .vscode/                 # VS Code プロジェクト設定
-│   └── settings.json        # 保存時の自動整形(terraform fmt)・構文チェック設定（HashiCorp拡張連携）
+│   └── settings.json        # 保存時の自動整形・構文チェック設定
 ├── .github/                 # CI/CD設定
 │   └── workflows/
-│       └── terraform.yml    # GitHub ActionsによるインフラCI/CD（Linter・セキュリティ走査含む）
+│       └── terraform.yml    # GitHub ActionsによるインフラCI/CD
 ├── docs/                    # ドキュメント・設計図
 │   ├── 00_setup/            # ローカルPC側のセットアップ手順
 │   ├── 10_bootstrap/        # プロジェクト初期基盤の構築手順
-│   ├── 20_development/      # 日々の開発・運用フロー（開発サイクルとデプロイ手順）
-│   └── architecture.drawio  # システム構成図（Draw.io形式）
+│   ├── 20_development/      # 日々の開発・運用フロー
+│   ├── architecture.drawio  # システム構成図
 │   └── architecture2.drawio
 ├── images/                  # README等で使用する画像
-│   └── architecture.png     # システム構成図（画像形式）
+│   ├── architecture.png     # システム構成図（画像形式）
 │   └── architecture2.png
 ├── infra/                   # インフラ定義 (Terraform)
 │   ├── bootstrap/           # 初期セットアップ用（S3/DynamoDB作成）
-│   │   ├── main.tf          # State保存用S3・ロック用DynamoDB（暗号化・リカバリ設定済）
-│   │   ├── variables.tf     # 変数定義
-│   │   └── .terraform.lock.hcl # プロバイダーのバージョン固定
+│   │   ├── main.tf          # State保存用S3・ロック用DynamoDB（暗号化済）
+│   │   └── variables.tf
 │   ├── envs/                # 環境別設定
 │   │   ├── dev/             # 開発環境 (Development)
-│   │   │   ├── backend.tf   # tfstateのS3バックエンド設定（重複排除・SSOプロファイル対応済）
-│   │   │   ├── main.tf      # 各モジュールの呼び出し（SNS→Lambdaの依存関係・連携を集約）
-│   │   │   ├── locals.tf    # ガードレール：環境名とプロジェクト名からリソース物理名を自動生成
-│   │   │   ├── outputs.tf   # 構築後のリソース名・ARNを自動表示（Python連携用）
-│   │   │   ├── variables.tf # Sensitive設定・AIモデルID等を含む変数定義
-│   │   │   └── .terraform.lock.hcl # プロバイダーのバージョン固定 (v5.x系準拠)
-│   │   └── prod/            # 本番環境 (Production) ※devと共通ロジックで運用
+│   │   │   ├── backend.tf   # tfstateのS3バックエンド設定
+│   │   │   ├── main.tf      # モジュール呼び出し（EventBridge→Lambda→SNSの連鎖を集約）
+│   │   │   ├── locals.tf    # ガードレール：命名規則「tech-brief-dev-[役割]」の自動生成
+│   │   │   ├── outputs.tf   # 構築後のリソース名・ARNを表示（Python連携・確認用）
+│   │   │   └── variables.tf # AIモデルID等を含む変数定義
+│   │   └── prod/            # 本番環境 (Production) ※devと共通ロジック
 │   └── modules/             # 再利用可能なコンポーネント
 │       ├── dynamodb/        # DynamoDBリソース定義
-│       │   ├── main.tf      # テーブル・TTL設定・Pay-per-request設定
-│       │   ├── variables.tf # テーブル名の入力を定義
-│       │   └── outputs.tf   # テーブル名・ARNを出力（Lambdaからの参照用）
+│       │   ├── main.tf      # テーブル・TTL(expires_at)設定・Pay-per-request設定
+│       │   ├── variables.tf
+│       │   └── outputs.tf
 │       ├── lambda/          # Lambda関数・IAMロール定義
-│       │   ├── main.tf      # ソースZip化・SNS送信権限(IAM)・環境変数設定を集約
-│       │   ├── variables.tf # SNSトピックARN・DynamoDB名等の受取口を定義
-│       │   └── outputs.tf   # 関数名・ARNを出力
-│       └── sns/             # SNSトピック定義
-│           ├── main.tf      # トピック作成・アクセス制御ポリシー
-│           ├── variables.tf # トピック名の入力を定義
-│           └── outputs.tf   # 重要：Lambdaがメッセージを送るための「topic_arn」を出力
+│       │   ├── main.tf      # ソースZip化・CloudWatch Logs（7日間保持）設定
+│       │   ├── iam.tf       # 権限集約：Bedrock/SNS/DynamoDBへの最小権限を定義
+│       │   ├── variables.tf # 各リソースARN等の受取口
+│       │   └── outputs.tf
+│       ├── sns/             # SNSトピック定義
+│       │   ├── main.tf      # トピック作成・Publish制限ポリシー
+│       │   ├── variables.tf
+│       │   └── outputs.tf
+│       └── eventbridge/     # スケジューラ定義
+│           ├── main.tf      # 定期実行ルール・Lambda起動許可(Permission)設定
+│           ├── variables.tf
+│           └── outputs.tf
 ├── scripts/                 # 自動化スクリプト
-│   ├── setup-windows.ps1    # Windows側環境構築（OSレイヤー）
-│   └── setup-wsl.sh         # WSL2(Ubuntu)側環境構築
-├── src/                     # アプリケーションコード (Python)
-│   ├── lambda_function.py   # 技術記事取得・要約・通知ロジック本体
-│   └── requirements.txt     # Python依存ライブラリリスト
-├── .gitattributes           # 改行コードの自動正規化設定
-├── .gitignore               # 除外設定（tfvars、plan、pycache、.terraform等）
-├── .python-version          # プロジェクト標準のPythonバージョン(3.12)を指定
-├── pyproject.toml           # Python静的解析設定 (Ruff)：フォーマット・Linterルール定義
-└── README.md                # 本ドキュメント（セットアップ手順・分担ルールを記載）
+│   ├── setup-windows.ps1    # Windows側環境構築
+│   └── setup-wsl.sh         # WSL2側環境構築
+├── src/                     # アプリケーションコード (Python v3.12)
+│   ├── lambda_function.py   # 技術記事取得・Bedrockによる要約ロジック本体
+│   └── requirements.txt     # 依存ライブラリ (Boto3等)
+├── .python-version          # プロジェクト標準のPythonバージョン
+├── pyproject.toml           # Python静的解析設定 (Ruff)：Linter/Formatter定義
+└── README.md                # 本ドキュメント
 ```
 
 
