@@ -17,11 +17,20 @@ $tools = @(
 )
 
 foreach ($id in $tools) {
+    # 1. 対象がすでにインストールされているかをwingetのリストから探す
+    $installed = winget list --id $id --exact 2>$null
+    
+    # 2. 見つかった場合は、ローカル保護のためスキップする
+    if ($installed) {
+        Write-Host "Skipped: $id is already installed." -ForegroundColor Green
+        continue
+    }
+    # 3. 入っていない場合のみインストールを実行する
     Write-Host "Installing: $id..." -ForegroundColor Yellow
     winget install --id $id --source winget --silent --accept-package-agreements --accept-source-agreements
 }
 
-# 3. VS Code Extensions
+# 3. VS Code 拡張機能を強制インストール
 Write-Host "Installing VS Code Extensions..." -ForegroundColor Yellow
 & code --install-extension ms-vscode-remote.remote-wsl --force
 & code --install-extension ms-vscode-remote.remote-containers --force

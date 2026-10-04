@@ -1,7 +1,7 @@
 {
   "name": "Tech-Brief-Dev-Env",
   "build": { "dockerfile": "Dockerfile" },
-  "workspaceFolder": "/workspaces/aws-terraform-portfolio",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "customizations": {
     "vscode": {
       "extensions": [
