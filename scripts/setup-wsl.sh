@@ -20,9 +20,8 @@ else
     BASE_DIR="$HOME/projects/aws-terraform-portfolio"
 fi
 
-# 2. ディレクトリの作成とリンク
+# 2. ディレクトリの作成
 mkdir -p "$BASE_DIR/.devcontainer"
-ln -sfn "$BASE_DIR" ~/portfolio
 
 # 3. WSL2 システム設定 (wsl.conf)
 echo ""

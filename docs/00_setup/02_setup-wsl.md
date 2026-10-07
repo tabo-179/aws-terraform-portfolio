@@ -23,6 +23,7 @@ sudo apt update && sudo apt upgrade -y
 ```bash
 bash ~/portfolio/scripts/setup-wsl.sh
 ```
+
 2. 設定の完全反映 (重要)
 設定をシステムに覚えさせるため、WSLを一度再起動します。
 
@@ -31,7 +32,29 @@ Windows側のPowerShell を開き、以下を実行します。
 ```PowerShell
 wsl --shutdown
 ```
-再び Ubuntu を起動してください。自動で ~/portfolio に移動していれば成功です。
+
+- 再び Ubuntu を起動してください。以下2点を確認します。
+1. 自動で ~/portfolio に移動しているか確認
+1. `ls -l` で権限が 755/644 になっているか確認
+
+### 自動で ~/portfolio に移動しているか確認
+Ubuntuを開いたとき、初期位置が `~/portfolio` になっていればOK
+
+### フォルダがすべて「755」になっているか確認する
+- 以下コマンドを実行して、何も表示されなければOK（＝すべてのフォルダが755になっている）
+  - .git などを除外して「755以外」のファイルを探すコマンド
+```
+find . -path '*/.*' -prune -o -type d ! -perm 755 -print
+```
+
+### ファイルがすべて「644」になっているか確認する
+- 以下コマンドを実行して、何も表示されなければOK（＝すべてのファイルが644になっている）
+  - .git などを除外して「644以外」のファイルを探すコマンド
+  - ただし `./scripts/setup-wsl.sh` が検出されるのはOK（このスクリプトは「644以外」のため）
+```
+find . -path '*/.*' -prune -o -type f ! -perm 644 -print
+```
+
 
 3. 開発コンテナの起動
 Ubuntu上で VS Code を開きます。

@@ -83,13 +83,20 @@ wsl --set-default Ubuntu
 wsl
 ```
 
-- Ubuntuのターミナルで実行します
+- Ubuntuのターミナルで以下をそれぞれ実行します
+  - `sudo apt update` の実行後、Ubuntuの仮想領域にGitをインストール
+  ```
+  sudo apt update && sudo apt install -y git
+  ```
+  - ホーム直下に作業フォルダ（`portfolio`）を作ってその中に移動
+  ```
+  mkdir -p ~/portfolio && cd ~/portfolio
+  ```
+  - 今いるフォルダ（`portfolio`）の中にクローンする
+  ```
+  git clone https://github.com/tabo-179/aws-terraform-portfolio.git .
+  ```
 
-```
-sudo apt update && sudo apt install -y git
-mkdir -p ~/portfolio && cd ~/portfolio
-git clone https://github.com/tabo-179/aws-terraform-portfolio.git .
-```
 
 ### クローンに失敗する場合
 GitHubのパスワードを入れても以下でクローン失敗する場合、GitHubの自分のプロフィールのページでパーソナルアクセストークンを作成し、その値を入力する必要がある。
@@ -109,7 +116,7 @@ fatal: Authentication failed for 'https://github.com/tabo-179/aws-terraform-port
 
 
 ## 5. Windows側への必要ツールのインストール
-- インストールする内容は `portfolio/scripts/setup-windows.ps1` に記載のもの
+- インストールする内容は [/scripts/setup-windows.ps1](/scripts/setup-windows.ps1) に記載のもの
 - WindowsでPowerShellを管理者権限で開き、以下を実行する
   - ネットワーク越し（WSL領域）でも実行できるように Bypass を指定してある
   - ※ 実行中、Windows側で許可を求められたら「はい」を選択
