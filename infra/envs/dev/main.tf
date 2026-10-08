@@ -52,9 +52,20 @@ module "lambda" {
   dynamodb_table_arn  = module.dynamodb.table_arn
   dynamodb_table_name = module.dynamodb.table_name
 
-  # Python側に渡す環境変数を追加
+  # 個別定義の環境変数を追加
   target_rss_url = var.target_rss_url
   summary_tone   = var.summary_tone
+  log_level = var.log_level
+  max_pages_to_fetch = var.max_pages_to_fetch
+  tag_str = var.tag_str
+  error_email_subject = var.error_email_subject
+  max_retry_count = var.max_retry_count
+  enable_summary = var.enable_summary
+  api_max_retries = var.api_max_retries
+  max_articles_to_post = var.max_articles_to_post
+  slack_timeout = var.slack_timeout
+  slack_max_retries = var.slack_max_retries
+  slack_retry_interval = var.slack_retry_interval
 }
 
 # --- Eventbridge ---
