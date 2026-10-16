@@ -1,7 +1,8 @@
 {
   "name": "Tech-Brief-Dev-Env",
   "build": {
-    "dockerfile": "Dockerfile"
+    "dockerfile": "Dockerfile",
+    "context": ".."
   },
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "customizations": {
@@ -23,7 +24,8 @@
             "source.fixAll.ruff": "always"
           }
         },
-        "terraform.languageServer.terraform.path": "terraform"
+        "terraform.languageServer.terraform.path": "terraform",
+        "python.defaultInterpreterPath": "/opt/venv/bin/python" // Dockerfileで指定したパスに合わせる
       }
     }
   },

@@ -60,6 +60,8 @@ resource "aws_iam_role_policy" "lambda_sns" {
     ]
   })
 }
+
+# ---
 resource "aws_iam_role_policy" "lambda_bedrock" {
   name = "${var.function_name}-bedrock-policy"
   role = aws_iam_role.lambda_exec.id
@@ -73,5 +75,22 @@ resource "aws_iam_role_policy" "lambda_bedrock" {
         Resource = "*"                   # モデルのARN（リージョンによって異なるため一旦全許可）
       }
     ]
+  })
+}
+
+# --- SSMからパラメータを読み取る
+resource "aws_iam_role_policy" "lambda_ssm" {
+  name = "${var.function_name}-lambda-ssm-read-policy"
+  role = aws_iam_role.lambda_exec.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "ssm:GetParameter"
+      ]
+      Resource = "*"
+    }]
   })
 }

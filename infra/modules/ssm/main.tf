@@ -1,14 +1,13 @@
-
-resource "aws_ssm_parameter" "slack_webhook_url" {
-  name        = "/${var.slack_webhook_url}/SLACK_WEBHOOK_URL" # AWS上で実際に登録するパラメータ名
+resource "aws_ssm_parameter" "ssm_resource_slack_webhook_url" {
+  name        = "/${var.ssm_parameter_name_slack_webhook}" # AWS上で実際に登録するパラメータ名（先頭に / が必要）
   description = "Slack通知用のIncoming Webhook URL"
   type        = "SecureString"
-  value       = var.slack_webhook_url # 同じフォルダの変数定義を参照する
+  value       = var.ssm_parameter_value_slack_webhook # 同じフォルダの変数定義を参照する
 }
 
-resource "aws_ssm_parameter" "error_mail_to" {
-  name        = "/${var.slack_webhook_url}/ERROR_MAIL_TO"
+resource "aws_ssm_parameter" "ssm_resource_error_mail_to" {
+  name        = "/${var.ssm_parameter_name_error_mail_to}"
   description = "エラーメールの送信先メールアドレス"
   type        = "SecureString"
-  value       = var.error_mail_to
+  value       = var.ssm_parameter_value_error_mail_to
 }

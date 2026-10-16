@@ -37,9 +37,12 @@ module "dynamodb" {
 
 # --- AWS SSM（AWS Systems Manager） ---
 module "ssm" {
-  source     = "../../modules/ssm"
-    slack_webhook_url = local.ssm_slack_webhook_url_name
-    error_mail_to = local.ssm_error_mail_to_name
+  source = "../../modules/ssm"
+  # 対象モジュール側で定義した変数名 = localsで定義した変数名
+  ssm_parameter_name_slack_webhook  = local.ssm_slack_webhook_url_name
+  ssm_parameter_value_slack_webhook = var.slack_webhook_url
+  ssm_parameter_name_error_mail_to  = local.ssm_error_mail_to_name
+  ssm_parameter_value_error_mail_to = var.error_mail_to
 }
 
 # --- 3. Lambda (統合版) ---

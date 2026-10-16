@@ -2,8 +2,19 @@ import json
 import os
 from pathlib import Path
 
+import boto3
+
 
 def lambda_handler(event, context):
+    # SSMの設定が正しく取れるかテスト
+    ssm = boto3.client("ssm", region_name="ap-northeast-1")
+    response = ssm.get_parameter(
+        Name="/tech-brief-dev/ERROR_MAIL_TO",
+        WithDecryption=True,
+    )
+    ssm_value = response["Parameter"]["Value"]
+    print(f"ssm_value:{ssm_value}")
+
     # インフラ側で設定した環境変数が正しく取れるかテストするためのコードです。
     # 不要になり次第削除して下さい。
     print(f"project_name: {os.environ.get('project_name')}")

@@ -34,6 +34,17 @@ variable "ai_model_id" {
   default     = "anthropic.claude-3-haiku-20240307-v1:0"
 }
 
+# SSM（*.tfvals で代入する際に必要）
+variable "slack_webhook_url" {
+  type      = string
+  sensitive = true
+}
+
+variable "error_mail_to" {
+  type      = string
+  sensitive = true
+}
+
 # 5. アプリケーション設定
 variable "target_tags" {
   description = "記事取得の対象となるタグのリスト"

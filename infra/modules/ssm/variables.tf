@@ -1,12 +1,23 @@
-# 変数の定義。実際の代入は「terraform.tfvars」で行う
-variable "slack_webhook_url" {
-  description = "Slack通知用のIncoming Webhook URL"
+variable "ssm_parameter_name_slack_webhook" {
+  description = "「Slack通知用のIncoming Webhook URL」のパラメータストアのリソース名"
   type        = string
   sensitive   = true
 }
 
-variable "error_mail_to" {
-  description = "エラーメールの送信先メールアドレス"
+variable "ssm_parameter_value_slack_webhook" {
+  description = "「Slack通知用のIncoming Webhook URL」のパラメータストアの値"
+  type        = string
+  sensitive   = true
+}
+
+variable "ssm_parameter_name_error_mail_to" {
+  description = "「エラーメールの送信先メールアドレス」のパラメータストアのリソース名"
+  type        = string
+  sensitive   = true
+}
+
+variable "ssm_parameter_value_error_mail_to" {
+  description = "「エラーメールの送信先メールアドレス」のパラメータストアの値"
   type        = string
   sensitive   = true
 }
