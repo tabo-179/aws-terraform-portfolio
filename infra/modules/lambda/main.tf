@@ -2,7 +2,7 @@
 data "archive_file" "lambda_source" {
   type        = "zip"
   source_dir  = "${path.module}/../../../src"
-  output_path = "${path.module}/dist/function.zip"
+  output_path = "${path.module}/dist/function.zip" # Lambdaデプロイ用のzipのパス指定
 }
 
 # --- CloudWatch Log Group (明示的作成) ---
@@ -17,7 +17,7 @@ resource "aws_cloudwatch_log_group" "this" {
 resource "aws_lambda_function" "this" {
   function_name = var.function_name
   role          = aws_iam_role.lambda_exec.arn # iam.tf 側のリソースを参照
-  handler       = "lambda_function.lambda_handler"
+  handler       = "lambda_function.lambda_handler" # 動かす関数を指定する
   runtime       = "python3.12"
   memory_size   = var.memory_size
 
