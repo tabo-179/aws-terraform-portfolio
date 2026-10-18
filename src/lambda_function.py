@@ -1,6 +1,7 @@
 import json
 import os
 import time
+import urllib.request
 from pathlib import Path
 
 import boto3
@@ -109,10 +110,31 @@ def lambda_test_db_read():
         print("データが見つかりません")
 
 
+def lambda_test_slack_post():
+    ssm = boto3.client("ssm", region_name="ap-northeast-1")
+    result = ssm.get_parameter(
+        Name="/tech-brief-dev/SLACK_WEBHOOK_URL",
+        WithDecryption=True,
+    )
+    slack_url = result["Parameter"]["Value"]
+    print("slackテスト投稿")
+    message = {"text": "Lambdaからのテスト投稿"}
+
+    req = urllib.request.Request(
+        slack_url,
+        data=json.dumps(message).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    with urllib.request.urlopen(req, timeout=10) as response:
+        result = response.read().decode("utf-8")
+        print(result)
+
+
 def lambda_handler(event, context):
 
-    lambda_test_db_save()
-    lambda_test_db_read()
+    lambda_test_slack_post()
 
     return {
         "statusCode": 200,
