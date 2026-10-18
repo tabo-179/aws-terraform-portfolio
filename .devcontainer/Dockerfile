@@ -17,3 +17,11 @@ RUN curl -sSL https://github.com/aquasecurity/tfsec/releases/latest/download/tfs
 
 # Ruffのインストール（コンテナ内で直接使えるようにする）
 RUN pip install ruff --break-system-packages
+
+# Pythonの仮想環境を作成
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:${PATH}"
+
+# 既存のrequirements.txtをインストール
+COPY src/requirements.txt /tmp/requirements.txt
+RUN pip install -r /tmp/requirements.txt

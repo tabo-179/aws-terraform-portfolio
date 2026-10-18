@@ -34,6 +34,7 @@ venv/
 .pytest_cache/
 .coverage
 htmlcov/
+infra/modules/lambda/dist/function.zip
 
 # ==========================================
 # System / IDE / AWS (環境依存)
