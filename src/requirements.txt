@@ -2,5 +2,4 @@ pyyaml
 python-dotenv
 pytest
 requests
-awscli
 boto3

@@ -15,12 +15,12 @@ resource "aws_cloudwatch_log_group" "this" {
 
 # --- Lambda関数 ---
 resource "aws_lambda_function" "this" {
-  function_name = var.function_name
-  role          = aws_iam_role.lambda_exec.arn # iam.tf 側のリソースを参照
-  handler       = "lambda_function.lambda_handler" # 動かす関数を指定する
-  runtime       = "python3.12"
-  memory_size   = var.memory_size
-
+  function_name    = var.function_name
+  role             = aws_iam_role.lambda_exec.arn     # iam.tf 側のリソースを参照
+  handler          = "lambda_function.lambda_handler" # 動かす関数を指定する
+  runtime          = "python3.12"
+  memory_size      = var.memory_size
+  timeout          = var.timeout
   filename         = data.archive_file.lambda_source.output_path
   source_code_hash = data.archive_file.lambda_source.output_base64sha256
 
@@ -35,14 +35,13 @@ resource "aws_lambda_function" "this" {
       sns_topic_arn        = var.sns_topic_arn
       target_rss_url       = var.target_rss_url
       summary_tone         = var.summary_tone
-      DYNAMODB_TABLE_NAME  = var.dynamodb_table_name
+      DYNAMO_DB_TABLE_NAME = var.dynamodb_table_name
       LOG_LEVEL            = var.log_level
       MAX_PAGES_TO_FETCH   = var.max_pages_to_fetch
       TAG_STR              = var.tag_str
       ERROR_EMAIL_SUBJECT  = var.error_email_subject
       MAX_RETRY_COUNT      = var.max_retry_count
       ENABLE_SUMMARY       = var.enable_summary
-      TABLE_NAME           = var.dynamodb_table_name
       API_MAX_RETRIES      = var.api_max_retries
       MAX_ARTICLES_TO_POST = var.max_articles_to_post
       SLACK_TIMEOUT        = var.slack_timeout

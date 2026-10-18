@@ -22,6 +22,12 @@ variable "lambda_memory_size" {
   default     = 128
 }
 
+variable "lambda_timeout" {
+  description = "Lambda関数のタイムアウト秒数"
+  type        = number
+  default     = 30
+}
+
 variable "log_retention_days" {
   description = "CloudWatch Logsの保持期間"
   type        = number
