@@ -53,6 +53,7 @@ module "lambda" {
   environment   = var.environment
   project_name  = var.project_name
   memory_size   = var.lambda_memory_size
+  timeout       = var.lambda_timeout
   ai_model_id   = var.ai_model_id
 
   # SNSモジュールからARNを受け取る

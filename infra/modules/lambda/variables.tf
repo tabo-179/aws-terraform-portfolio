@@ -16,6 +16,10 @@ variable "memory_size" {
   type = number
 }
 
+variable "timeout" {
+  type = number
+}
+
 variable "ai_model_id" {
   type = string
 }

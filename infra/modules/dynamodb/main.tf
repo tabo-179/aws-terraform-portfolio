@@ -1,14 +1,14 @@
 resource "aws_dynamodb_table" "this" {
   name         = var.table_name
   billing_mode = "PAY_PER_REQUEST" # 無料枠・コスト優先
-  hash_key     = "link"            # 記事URLをキーにする
+  hash_key     = "article_id"      # 記事IDをキーにする
 
   attribute {
-    name = "link"
+    name = "article_id"
     type = "S"
   }
 
-  # 1週間で自動削除（コスト・容量節約）
+  # TTL用の列を定義して有効にする（値はアプリ側からデータ保存時にUnixタイムスタンプでセットする）
   ttl {
     attribute_name = "expires_at"
     enabled        = true
