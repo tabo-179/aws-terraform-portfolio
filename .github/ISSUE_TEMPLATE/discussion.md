@@ -6,7 +6,5 @@ labels: "discussion"
 assignees: ""
 ---
 
-closes #issue番号
-
 ## 概要
 <!-- 説明 -->
