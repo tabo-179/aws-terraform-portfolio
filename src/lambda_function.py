@@ -132,11 +132,20 @@ def lambda_test_slack_post():
         print(result)
 
 
+def lambda_test_sns_send(event):
+    sns = boto3.client("sns", region_name="ap-northeast-1")
+    print("SNSからのテスト発信")
+
+    if event.get("notify"):
+        sns.publish(
+            TopicArn=os.environ["SNS_TOPIC_ARN"],
+            Subject="通知",
+            Message="SNSからのテストメッセージ",
+        )
+
+    return {"statusCode": 200}
+
+
 def lambda_handler(event, context):
 
-    lambda_test_slack_post()
-
-    return {
-        "statusCode": 200,
-        "body": json.dumps("Hello from tech-brief! Infrastructure is ready."),
-    }
+    lambda_test_sns_send(event)

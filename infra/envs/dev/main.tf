@@ -25,8 +25,9 @@ provider "aws" {
 
 # --- 1. SNS ---
 module "sns" {
-  source     = "../../modules/sns"
-  topic_name = local.sns_topic_name
+  source             = "../../modules/sns"
+  topic_name         = local.sns_topic_name
+  notification_email = var.notification_email
 }
 
 # --- 2. DynamoDB ---

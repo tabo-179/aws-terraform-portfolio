@@ -32,7 +32,7 @@ resource "aws_lambda_function" "this" {
       project_name         = var.project_name
       ENVIRONMENT          = var.environment
       ai_model_id          = var.ai_model_id
-      sns_topic_arn        = var.sns_topic_arn
+      SNS_TOPIC_ARN        = var.sns_topic_arn
       target_rss_url       = var.target_rss_url
       summary_tone         = var.summary_tone
       DYNAMO_DB_TABLE_NAME = var.dynamodb_table_name
