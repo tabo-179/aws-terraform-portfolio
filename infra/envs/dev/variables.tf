@@ -40,12 +40,19 @@ variable "ai_model_id" {
   default     = "anthropic.claude-3-haiku-20240307-v1:0"
 }
 
-# SSM（*.tfvals で代入する際に必要）
+# SNS
+variable "notification_email" {
+  type      = string
+  sensitive = true
+}
+
+# AWS Systems Manager（SSM）
 variable "slack_webhook_url" {
   type      = string
   sensitive = true
 }
 
+# TODO: SNSを使ってもまだ必要かどうか考慮する
 variable "error_mail_to" {
   type      = string
   sensitive = true
