@@ -38,7 +38,7 @@ AWSの無料枠を最大限に活かし、12ヶ月経過後も低コストで維
 | **Amazon SNS** | Slack/Email通知 | 10万通知/月まで無料 |
 
 ### 🛠 使用技術
-- **Language:** Python 3.12
+- **Language:** Python 3.15
 - **IaC:** Terraform (HCL)
 - **CI/CD:** GitHub Actions
 - **AI Model:** Anthropic Claude 3 Haiku (via Amazon Bedrock)
@@ -126,7 +126,7 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 ├── scripts/                 # 自動化スクリプト
 │   ├── setup-windows.ps1    # Windows側環境構築
 │   └── setup-wsl.sh         # WSL2側環境構築
-├── src/                     # アプリケーションコード (Python v3.12)
+├── src/                     # アプリケーションコード (Python v3.15)
 │   ├── lambda_function.py   # 技術記事取得・Bedrockによる要約ロジック本体
 │   └── requirements.txt     # 依存ライブラリ (Boto3等)
 ├── .python-version          # プロジェクト標準のPythonバージョン

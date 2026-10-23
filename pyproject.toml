@@ -2,7 +2,7 @@
 # 1行の最大文字数
 line-length = 100
 # ターゲットとするPythonバージョン
-target-version = "py312"
+target-version = "py315"
 
 [tool.ruff.lint]
 # チェックするルールの種類（標準的なものを指定）

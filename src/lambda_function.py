@@ -147,5 +147,10 @@ def lambda_test_sns_send(event):
 
 
 def lambda_handler(event, context):
+    import sys
 
-    lambda_test_sns_send(event)
+    print("Python version:", sys.version)
+    print("Python version info:", sys.version_info)
+    print("major:", sys.version_info.major)
+    print("minor:", sys.version_info.minor)
+    print("micro:", sys.version_info.micro)
