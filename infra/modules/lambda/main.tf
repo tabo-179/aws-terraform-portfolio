@@ -18,7 +18,7 @@ resource "aws_lambda_function" "this" {
   function_name    = var.function_name
   role             = aws_iam_role.lambda_exec.arn     # iam.tf 側のリソースを参照
   handler          = "lambda_function.lambda_handler" # 動かす関数を指定する
-  runtime          = "python3.12"
+  runtime          = "python3.15"
   memory_size      = var.memory_size
   timeout          = var.timeout
   filename         = data.archive_file.lambda_source.output_path
