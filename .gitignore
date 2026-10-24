@@ -35,6 +35,7 @@ venv/
 .coverage
 htmlcov/
 infra/modules/lambda/dist/function.zip
+infra/modules/lambda/build/*
 
 # ==========================================
 # System / IDE / AWS (環境依存)

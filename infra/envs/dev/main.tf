@@ -65,18 +65,17 @@ module "lambda" {
   dynamodb_table_name = module.dynamodb.table_name
 
   # 個別定義の環境変数を追加
-  target_rss_url       = var.target_rss_url
   summary_tone         = var.summary_tone
   log_level            = var.log_level
   max_pages_to_fetch   = var.max_pages_to_fetch
   tag_str              = var.tag_str
   error_email_subject  = var.error_email_subject
-  max_retry_count      = var.max_retry_count
   enable_summary       = var.enable_summary
-  api_max_retries      = var.api_max_retries
   max_articles_to_post = var.max_articles_to_post
-  slack_timeout        = var.slack_timeout
+  process_max_retries  = var.process_max_retries
+  api_max_retries      = var.api_max_retries
   slack_max_retries    = var.slack_max_retries
+  slack_timeout        = var.slack_timeout
   slack_retry_interval = var.slack_retry_interval
 }
 
