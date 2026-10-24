@@ -29,11 +29,6 @@ variable "sns_topic_arn" {
   description = "通知先SNSのARN"
 }
 
-variable "target_rss_url" {
-  type        = string
-  description = "取得対象のRSSフィードURL"
-}
-
 variable "dynamodb_table_arn" {
   type        = string
   description = "DynamoDBのテーブルARN（IAMポリシー用）"
@@ -70,19 +65,9 @@ variable "error_email_subject" {
   description = "【自動通知】Slack通知エラーおよび処理失敗のお知らせ"
 }
 
-variable "max_retry_count" {
-  type        = number
-  description = "処理エラー時のリトライ回数"
-}
-
 variable "enable_summary" {
   type        = bool
   description = "要約機能のオンオフ（trueの場合のみ要約実施）"
-}
-
-variable "api_max_retries" {
-  type        = number
-  description = "記事取得APIのリトライ回数"
 }
 
 variable "max_articles_to_post" {
@@ -90,14 +75,24 @@ variable "max_articles_to_post" {
   description = "Slackに投稿する記事の最大件数"
 }
 
-variable "slack_timeout" {
+variable "process_max_retries" {
   type        = number
-  description = "Slack API からレスポンスが返ってくるのを待つ最大時間（秒）"
+  description = "処理自体がエラーだった際のリトライ回数"
+}
+
+variable "api_max_retries" {
+  type        = number
+  description = "記事取得APIのリトライ回数"
 }
 
 variable "slack_max_retries" {
   type        = number
   description = "Slack送信失敗時の最大リトライ回数"
+}
+
+variable "slack_timeout" {
+  type        = number
+  description = "Slack API からレスポンスが返ってくるのを待つ最大時間（秒）"
 }
 
 variable "slack_retry_interval" {

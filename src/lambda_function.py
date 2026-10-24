@@ -5,6 +5,7 @@ import urllib.request
 from pathlib import Path
 
 import boto3
+import requests
 
 
 def lambda_test_ssm():
@@ -146,11 +147,55 @@ def lambda_test_sns_send(event):
     return {"statusCode": 200}
 
 
-def lambda_handler(event, context):
-    import sys
+def lambda_test_api():
+    print("APIのテスト")
+    tag_str = os.environ.get("TAG_STR")
+    max_pages_to_fetch = int(os.environ.get("MAX_PAGES_TO_FETCH"))
+    api_max_retries = int(os.environ.get("API_MAX_RETRIES"))  # 環境変数経由で取得すると文字列になる
 
-    print("Python version:", sys.version)
-    print("Python version info:", sys.version_info)
-    print("major:", sys.version_info.major)
-    print("minor:", sys.version_info.minor)
-    print("micro:", sys.version_info.micro)
+    url = f"https://qiita.com/api/v2/tags/{tag_str}/items"
+    params = {"page": max_pages_to_fetch}
+
+    exec_retry_count = 0
+    while exec_retry_count < api_max_retries:
+        try:
+            response = requests.get(url, params=params, timeout=10)
+            if response.status_code >= 500:
+                print(
+                    f"APIエラー: status code {response.status_code}. "
+                    f"リトライ ({exec_retry_count + 1}/{api_max_retries})..."
+                )
+                exec_retry_count += 1
+                time.sleep(2**exec_retry_count)
+                continue
+            response.raise_for_status()
+            # Qiita APIはリストを直接返すため、そのまま返す
+            return response.json()  # <class 'list'>
+        except (requests.exceptions.RequestException, ValueError) as e:
+            exec_retry_count += 1
+            if exec_retry_count >= api_max_retries:
+                print(f"{api_max_retries}回リトライしましたが失敗しました。エラー内容：{e}")
+                raise
+            print(
+                f"APIリクエストで失敗しました。リトライします：{exec_retry_count}/{api_max_retries}"
+            )
+            time.sleep(2**exec_retry_count)
+    raise requests.exceptions.RequestException("指定のリトライ回数を超えました。")
+
+
+def lambda_handler(event, context):
+    articles = lambda_test_api()
+    max_articles_to_post = int(os.environ.get("MAX_ARTICLES_TO_POST"))
+    for idx, article in enumerate(articles[:max_articles_to_post]):
+        article = articles[idx]
+        processed_article = {
+            "id": article.get("id"),
+            "title": article.get("title"),
+            "url": article.get("url"),
+            "summary": "要約テスト",
+        }
+        print(
+            f"{idx}件目："
+            f"id={processed_article['id']}, title={processed_article['title']}, "
+            f"url={processed_article['url']}, summary={processed_article['summary']}"
+        )
