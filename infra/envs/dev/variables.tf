@@ -64,12 +64,6 @@ variable "target_tags" {
   type        = list(string)
 }
 
-variable "summary_tone" {
-  type        = string
-  default     = "プロフェッショナルかつ簡潔に"
-  description = "AIによる要約のトーン設定"
-}
-
 variable "log_level" {
   type        = string
   description = "ログ出力レベル下限（DEBUG, INFO, WARNING, ERROR, CRITICAL、デフォルトではINFO）"

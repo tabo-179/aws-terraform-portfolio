@@ -2,7 +2,7 @@
 resource "null_resource" "lambda_build" {
   triggers = {
     requirements = filesha1("${path.module}/../../../src/requirements.txt")
-    source_code  = filesha1("${path.module}/../../../src/lambda_function.py")
+    source_code  = filesha1("${path.module}/../../../src/main.py")
   }
 
   provisioner "local-exec" {
@@ -38,8 +38,8 @@ resource "aws_cloudwatch_log_group" "this" {
 # --- Lambda関数 ---
 resource "aws_lambda_function" "this" {
   function_name    = var.function_name
-  role             = aws_iam_role.lambda_exec.arn     # iam.tf 側のリソースを参照
-  handler          = "lambda_function.lambda_handler" # 動かす関数を指定する
+  role             = aws_iam_role.lambda_exec.arn # iam.tf 側のリソースを参照
+  handler          = "main.lambda_handler"        # 動かす関数を指定する（ファイル名.関数名）
   runtime          = "python3.15"
   memory_size      = var.memory_size
   timeout          = var.timeout
@@ -51,23 +51,24 @@ resource "aws_lambda_function" "this" {
 
   environment {
     variables = {
-      project_name         = var.project_name
-      ENVIRONMENT          = var.environment
-      ai_model_id          = var.ai_model_id
-      SNS_TOPIC_ARN        = var.sns_topic_arn
-      summary_tone         = var.summary_tone
-      DYNAMO_DB_TABLE_NAME = var.dynamodb_table_name
-      LOG_LEVEL            = var.log_level
-      MAX_PAGES_TO_FETCH   = var.max_pages_to_fetch
-      TAG_STR              = var.tag_str
-      ERROR_EMAIL_SUBJECT  = var.error_email_subject
-      ENABLE_SUMMARY       = var.enable_summary
-      MAX_ARTICLES_TO_POST = var.max_articles_to_post
-      PROCESS_MAX_RETRIES  = var.process_max_retries
-      API_MAX_RETRIES      = var.api_max_retries
-      SLACK_MAX_RETRIES    = var.slack_max_retries
-      SLACK_TIMEOUT        = var.slack_timeout
-      SLACK_RETRY_INTERVAL = var.slack_retry_interval
+      PROJECT_NAME                     = var.project_name
+      ENVIRONMENT                      = var.environment
+      AI_MODEL_ID                      = var.ai_model_id
+      SNS_TOPIC_ARN                    = var.sns_topic_arn
+      DYNAMDB_TABLE_NAME               = var.dynamodb_table_name
+      LOG_LEVEL                        = var.log_level
+      MAX_PAGES_TO_FETCH               = var.max_pages_to_fetch
+      TAG_STR                          = var.tag_str
+      ERROR_EMAIL_SUBJECT              = var.error_email_subject
+      ENABLE_SUMMARY                   = var.enable_summary
+      MAX_ARTICLES_TO_POST             = var.max_articles_to_post
+      PROCESS_MAX_RETRIES              = var.process_max_retries
+      API_MAX_RETRIES                  = var.api_max_retries
+      SLACK_MAX_RETRIES                = var.slack_max_retries
+      SLACK_TIMEOUT                    = var.slack_timeout
+      SLACK_RETRY_INTERVAL             = var.slack_retry_interval
+      SSM_SLACK_WEBHOOK_URL_NAME = var.ssm_slack_webhook_url_name
+      SSM_ERROR_MAIL_TO_NAME           = var.ssm_error_mail_to_name
     }
   }
 }

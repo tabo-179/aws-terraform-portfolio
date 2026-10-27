@@ -57,6 +57,10 @@ module "lambda" {
   timeout       = var.lambda_timeout
   ai_model_id   = var.ai_model_id
 
+  # SMSパラメータ名
+  ssm_slack_webhook_url_name = local.ssm_slack_webhook_url_name
+  ssm_error_mail_to_name = local.ssm_error_mail_to_name
+
   # SNSモジュールからARNを受け取る
   sns_topic_arn = module.sns.topic_arn
 
@@ -65,7 +69,6 @@ module "lambda" {
   dynamodb_table_name = module.dynamodb.table_name
 
   # 個別定義の環境変数を追加
-  summary_tone         = var.summary_tone
   log_level            = var.log_level
   max_pages_to_fetch   = var.max_pages_to_fetch
   tag_str              = var.tag_str
