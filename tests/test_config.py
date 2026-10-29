@@ -1,0 +1,573 @@
+from unittest.mock import MagicMock, Mock, call, patch
+
+import pytest
+
+import src.config as config
+
+
+@pytest.fixture(autouse=True)
+def clean_env(monkeypatch):
+    """各テストの前に設定関連の環境変数をクリアする"""
+    keys = {"LAMBDA_ENVIRONMENT"}
+
+    for key, schema in config.CONFIG_SCHEMA.items():
+        keys.add(key)
+
+        parameter_env = schema.get("parameter_env")
+        if parameter_env:
+            keys.add(parameter_env)
+
+    for key in keys:
+        monkeypatch.delenv(key, raising=False)
+
+
+def test_load_config_local_success(tmp_path, monkeypatch):
+    """localではenv設定をYAML、ssm設定を.envから取得する"""
+    # 一時ディレクトリにテスト用のファイルを作成
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+AI_MODEL_ID: test-model
+SNS_TOPIC_ARN: test-topic
+DYNAMDB_TABLE_NAME: test-table
+ERROR_EMAIL_SUBJECT: Error occurred
+""",
+        encoding="utf-8",
+    )
+
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        """
+SLACK_WEBHOOK_URL=https://hooks.slack.com/services/test
+ERROR_MAIL_TO=admin@example.com
+""",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setenv("LAMBDA_ENVIRONMENT", "local")
+    # 設定ファイルのパスを一時ディレクトリに作ったものに差し替え
+    monkeypatch.setattr(config, "CONFIG_PATH", config_file)
+    monkeypatch.setattr(config, "ENV_PATH", env_file)
+
+    result = config.load_config()
+
+    assert result["AI_MODEL_ID"] == "test-model"
+    assert result["SNS_TOPIC_ARN"] == "test-topic"
+    assert result["DYNAMDB_TABLE_NAME"] == "test-table"
+    assert result["ERROR_EMAIL_SUBJECT"] == "Error occurred"
+    assert result["SLACK_WEBHOOK_URL"] == ("https://hooks.slack.com/services/test")
+    assert result["ERROR_MAIL_TO"] == "admin@example.com"
+
+
+def test_load_config_aws_success(monkeypatch):
+    """awsではenv設定をLambda環境変数から取得する"""
+    monkeypatch.setenv("LAMBDA_ENVIRONMENT", "aws")
+    monkeypatch.setenv("AI_MODEL_ID", "test-model")
+    monkeypatch.setenv("SNS_TOPIC_ARN", "test-topic")
+    monkeypatch.setenv("DYNAMDB_TABLE_NAME", "test-table")
+    monkeypatch.setenv("ERROR_EMAIL_SUBJECT", "Error occurred")
+    monkeypatch.setenv("SSM_SLACK_WEBHOOK_URL_NAME", "slack-webhook")
+    monkeypatch.setenv("SSM_ERROR_MAIL_TO_NAME", "error-mail-to")
+
+    # get_ssm_parameter() 自体をモックに置き換える
+    with patch("src.config.get_ssm_parameter") as mock_get_ssm_parameter:
+        mock_get_ssm_parameter.side_effect = [
+            "https://hooks.slack.com/services/test",
+            "admin@example.com",
+        ]
+
+        result = config.load_config()
+
+    assert result["AI_MODEL_ID"] == "test-model"
+    assert result["SLACK_WEBHOOK_URL"] == ("https://hooks.slack.com/services/test")
+    assert result["ERROR_MAIL_TO"] == "admin@example.com"
+
+    assert mock_get_ssm_parameter.call_args_list == [
+        call("/slack-webhook"),
+        call("/error-mail-to"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "expected"),
+    [
+        ("MAX_ARTICLES_TO_POST", "10", 10),
+        ("SUMMARY_ENABLED", "true", True),
+        ("SUMMARY_ENABLED", "false", False),
+    ],
+)
+def test_load_config_converts_types(monkeypatch, key, value, expected):
+    """設定値をCONFIG_SCHEMAで定義した型に変換する"""
+    monkeypatch.setenv("LAMBDA_ENVIRONMENT", "aws")
+    monkeypatch.setenv("AI_MODEL_ID", "test-model")
+    monkeypatch.setenv("SNS_TOPIC_ARN", "test-topic")
+    monkeypatch.setenv("DYNAMDB_TABLE_NAME", "test-table")
+    monkeypatch.setenv("ERROR_EMAIL_SUBJECT", "Error occurred")
+    monkeypatch.setenv("SSM_SLACK_WEBHOOK_URL_NAME", "slack-webhook")
+    monkeypatch.setenv("SSM_ERROR_MAIL_TO_NAME", "error-mail-to")
+    monkeypatch.setenv(key, value)
+
+    # get_ssm_parameter() 自体をモックに置き換える
+    with patch("src.config.get_ssm_parameter") as mock_get_ssm_parameter:
+        mock_get_ssm_parameter.side_effect = [
+            "webhook",
+            "admin@example.com",
+        ]
+        result = config.load_config()
+
+    assert result[key] == expected
+    assert type(result[key]) is type(expected)
+
+
+def test_load_config_uses_default_values(monkeypatch):
+    """任意項目が未設定ならデフォルト値を使う"""
+    monkeypatch.setenv("LAMBDA_ENVIRONMENT", "aws")
+    monkeypatch.setenv("AI_MODEL_ID", "test-model")
+    monkeypatch.setenv("SNS_TOPIC_ARN", "test-topic")
+    monkeypatch.setenv("DYNAMDB_TABLE_NAME", "test-table")
+    monkeypatch.setenv("ERROR_EMAIL_SUBJECT", "Error occurred")
+    monkeypatch.setenv("SSM_SLACK_WEBHOOK_URL_NAME", "slack-webhook")
+    monkeypatch.setenv("SSM_ERROR_MAIL_TO_NAME", "error-mail-to")
+
+    # get_ssm_parameter() 自体をモックに置き換える
+    with patch("src.config.get_ssm_parameter") as mock_get_ssm_parameter:
+        mock_get_ssm_parameter.side_effect = [
+            "webhook",
+            "admin@example.com",
+        ]
+        result = config.load_config()
+
+    # 必須ではない項目にデフォルト値が入っていること
+    for key, schema in config.CONFIG_SCHEMA.items():
+        if not schema["required"]:
+            assert result[key] == schema["default"]
+            assert type(result[key]) is schema["type"]
+
+
+def test_load_config_raises_when_required_value_missing(monkeypatch):
+    """必須設定が欠けている場合はエラーにする"""
+    monkeypatch.setenv("LAMBDA_ENVIRONMENT", "aws")
+
+    with pytest.raises(ValueError):
+        config.load_config()
+
+    # TODO: 警告ログが出てるかどうかのテスト
+
+
+@pytest.mark.parametrize("lambda_environment", ["", "staging", "dev", "aws"])
+def test_load_config_rejects_invalid_environment(monkeypatch, lambda_environment):
+    """未対応の環境名を拒否する"""
+    monkeypatch.setenv("LAMBDA_ENVIRONMENT", lambda_environment)
+
+    with pytest.raises(ValueError):
+        config.load_config()
+
+    # TODO: エラーログが出てるかどうかのテスト
+
+
+def test_load_config_raises_when_ssm_parameter_missing(monkeypatch):
+    """SSMパラメータの取得に失敗したらエラーにする"""
+    monkeypatch.setenv("LAMBDA_ENVIRONMENT", "aws")
+    monkeypatch.setenv("AI_MODEL_ID", "test-model")
+    monkeypatch.setenv("SNS_TOPIC_ARN", "test-topic")
+    monkeypatch.setenv("DYNAMDB_TABLE_NAME", "test-table")
+    monkeypatch.setenv("ERROR_EMAIL_SUBJECT", "Error occurred")
+    monkeypatch.setenv("SSM_SLACK_WEBHOOK_URL_NAME", "slack-webhook")
+    monkeypatch.setenv("SSM_ERROR_MAIL_TO_NAME", "error-mail-to")
+
+    # get_ssm_parameter() 自体をモックに置き換える
+    with patch(
+        "src.config.get_ssm_parameter",
+        side_effect=RuntimeError("SSM unavailable"),
+    ):
+        with pytest.raises(RuntimeError, match="SSM unavailable"):
+            config.load_config()
+
+    # TODO: エラーログが出てるかどうかのテスト
+
+
+def test_get_ssm_parameter_returns_value():
+    """SSMから取得したパラメータ値を返す"""
+    ssm_parameter_name = "/test-parameter"
+    ssm_parameter_value = "test-secret"
+
+    mock_ssm = MagicMock()  # テスト用のオブジェクト
+    # 元のAWS SDKのSSMクライアントのget_parameterの結果を置き換え
+    mock_ssm.get_parameter.return_value = {"Parameter": {"Value": ssm_parameter_value}}
+
+    with patch("src.config.boto3.client", return_value=mock_ssm):
+        result = config.get_ssm_parameter(ssm_parameter_name)
+    assert result == ssm_parameter_value
+
+    # SSMの呼び出し方（元のAWS SDKのSSMクライアントのget_parameter）が正しいか
+    # （指定の引数で ちょうど1回呼ばれたか）を確認
+    mock_ssm.get_parameter.assert_called_once_with(
+        Name=ssm_parameter_name,
+        WithDecryption=True,
+    )
+
+
+def test_get_ssm_parameter_raises_when_ssm_fails():
+    """SSMからの取得に失敗した場合は例外を送出する"""
+    mock_ssm = MagicMock()
+    # get_parameter() 自体（元のAWS SDKのSSMクライアントのget_parameter）をモックに置き換える
+    mock_ssm.get_parameter.side_effect = RuntimeError("SSM unavailable")
+
+    with patch("src.config.boto3.client", return_value=mock_ssm):
+        with pytest.raises(RuntimeError, match="SSM unavailable"):
+            config.get_ssm_parameter("/test-parameter")
+
+
+def test_load_local_config_success(tmp_path, monkeypatch):
+    """YAMLと.envからローカル設定を取得する"""
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+AI_MODEL_ID: test-model
+SNS_TOPIC_ARN: test-topic
+DYNAMDB_TABLE_NAME: test-table
+ERROR_EMAIL_SUBJECT: Error occurred
+MAX_ARTICLES_TO_POST: 10
+SUMMARY_ENABLED: true
+""",
+        encoding="utf-8",
+    )
+
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        """
+SLACK_WEBHOOK_URL=https://hooks.slack.com/services/test
+ERROR_MAIL_TO=admin@example.com
+""",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(config, "CONFIG_PATH", config_file)
+    monkeypatch.setattr(config, "ENV_PATH", env_file)
+
+    result = config.load_local_config()
+
+    # source="env" の設定は config.yaml から取得する
+    assert result["AI_MODEL_ID"] == "test-model"
+    assert result["SNS_TOPIC_ARN"] == "test-topic"
+    assert result["DYNAMDB_TABLE_NAME"] == "test-table"
+    assert result["ERROR_EMAIL_SUBJECT"] == "Error occurred"
+    assert result["MAX_ARTICLES_TO_POST"] == 10
+    assert result["SUMMARY_ENABLED"] is True
+
+    # source="ssm" の設定は .env から取得する
+    assert result["SLACK_WEBHOOK_URL"] == ("https://hooks.slack.com/services/test")
+    assert result["ERROR_MAIL_TO"] == "admin@example.com"
+
+
+def test_load_local_config_does_not_call_ssm(tmp_path, monkeypatch):
+    """ローカル設定の読み込みではAWSのSSMを呼び出さない"""
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+AI_MODEL_ID: test-model
+SNS_TOPIC_ARN: test-topic
+DYNAMDB_TABLE_NAME: test-table
+ERROR_EMAIL_SUBJECT: Error occurred
+""",
+        encoding="utf-8",
+    )
+
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        """
+SLACK_WEBHOOK_URL=https://hooks.slack.com/services/test
+ERROR_MAIL_TO=admin@example.com
+""",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(config, "CONFIG_PATH", config_file)
+    monkeypatch.setattr(config, "ENV_PATH", env_file)
+
+    with patch.object(config, "get_ssm_parameter") as mock_get_ssm:
+        config.load_local_config()
+
+    mock_get_ssm.assert_not_called()  # メソッドが呼び出しされないことを確認
+
+
+def make_valid_raw_config():
+    """
+    設定値が正常に読み込まれた状態のテスト用辞書を作成する
+    値は型によって一律で設定しておく
+    """
+    raw_config = {}
+
+    for key, schema in config.CONFIG_SCHEMA.items():
+        value_type = schema["type"]
+
+        if value_type is str:
+            raw_config[key] = "test-value"
+        elif value_type is int:
+            raw_config[key] = "10"
+        elif value_type is float:
+            raw_config[key] = "1.5"
+        elif value_type is bool:
+            raw_config[key] = "true"
+
+    return raw_config
+
+
+def test_validate_config_converts_types():
+    """CONFIG_SCHEMAのtypeに従って値を変換する"""
+    raw_config = make_valid_raw_config()
+    raw_config["MAX_ARTICLES_TO_POST"] = "10"
+    raw_config["SUMMARY_ENABLED"] = "true"
+
+    result = config.validate_config(raw_config)
+
+    assert result["MAX_ARTICLES_TO_POST"] == 10
+    assert isinstance(result["MAX_ARTICLES_TO_POST"], int)
+    assert result["SUMMARY_ENABLED"] is True
+
+
+def test_validate_config_converts_false_string():
+    """文字列のfalseをFalseに変換する"""
+    raw_config = make_valid_raw_config()
+    raw_config["SUMMARY_ENABLED"] = "false"
+
+    result = config.validate_config(raw_config)
+
+    assert result["SUMMARY_ENABLED"] is False
+
+
+def test_validate_config_uses_default_values():
+    """未設定の任意項目にデフォルト値を適用する"""
+    raw_config = make_valid_raw_config()
+
+    # 必須項目以外を未設定にする
+    for key, schema in config.CONFIG_SCHEMA.items():
+        if not schema["required"]:
+            raw_config[key] = None
+
+    result = config.validate_config(raw_config)
+    # デフォルト値が定義されている項目を確認する
+    for key, schema in config.CONFIG_SCHEMA.items():
+        if not schema["required"]:
+            assert result[key] == schema["default"]
+
+
+def test_validate_config_raises_when_required_value_is_none():
+    """必須項目がNoneならエラーにする"""
+    raw_config = make_valid_raw_config()
+    # 先頭の必須項目1つをNoneに変更
+    required_key = next(key for key, schema in config.CONFIG_SCHEMA.items() if schema["required"])
+    raw_config[required_key] = None
+    # エラー発生を確認
+    with pytest.raises(ValueError):
+        config.validate_config(raw_config)
+
+
+@pytest.mark.parametrize("value", ["", "   "])
+def test_validate_config_raises_when_required_value_is_blank(value):
+    """必須項目の値が空文字や空白だけならエラーにする"""
+    raw_config = make_valid_raw_config()
+    required_string_key = next(
+        key
+        for key, schema in config.CONFIG_SCHEMA.items()
+        if schema["required"] and schema["type"] is str
+    )
+    raw_config[required_string_key] = value
+
+    with pytest.raises(ValueError):
+        config.validate_config(raw_config)
+
+
+def test_validate_config_raises_when_integer_is_invalid():
+    """整数に変換できない値ならエラーにする"""
+    raw_config = make_valid_raw_config()
+    raw_config["MAX_ARTICLES_TO_POST"] = "not-a-number"
+
+    with pytest.raises(ValueError):
+        config.validate_config(raw_config)
+
+
+@pytest.mark.parametrize("value", ["yes", "no", "1"])
+def test_validate_config_raises_when_boolean_is_invalid(value):
+    """true/false以外の文字列はエラーにする"""
+    raw_config = make_valid_raw_config()
+    raw_config["SUMMARY_ENABLED"] = value  # "type": bool,のものにbool以外を代入
+
+    with pytest.raises(ValueError):
+        config.validate_config(raw_config)
+
+
+def test_load_aws_config_success(monkeypatch):
+    """
+    AWS環境から設定を正しく取得できることを確認する
+    CONFIG_SCHEMAよりも実際の環境変数を優先することを確認する
+    """
+    # CONFIG_SCHEMAの設定をモック
+    monkeypatch.setattr(
+        config,
+        "CONFIG_SCHEMA",
+        {
+            "LOG_LEVEL": {
+                "type": str,
+                "required": False,
+                "default": "INFO",
+                "source": "env",
+            },
+            "SLACK_WEBHOOK_URL": {
+                "type": str,
+                "required": True,
+                "default": None,
+                "source": "ssm",
+                "parameter_env": "SSM_SLACK_WEBHOOK_URL_NAME",
+            },
+        },
+    )
+    # 実際の環境変数をモック（こちらが取得されるはず）
+    monkeypatch.setenv("LOG_LEVEL", "DEBUG")
+    monkeypatch.setenv(
+        "SSM_SLACK_WEBHOOK_URL_NAME",
+        "/my-app/slack-webhook-url",
+    )
+
+    # get_ssm_parameter()をモックに差し替える
+    mock_ssm = Mock(return_value=("https://hooks.slack.com/services/test"))
+    monkeypatch.setattr(
+        config,  # 差し替え対象の関数があるモジュール
+        "get_ssm_parameter",  # 差し替える関数の名前
+        mock_ssm,  # 差し替え後に使う処理
+    )
+    # テスト対象を実行
+    result = config.load_aws_config()
+
+    # 結果を確認
+    assert result == {
+        "LOG_LEVEL": "DEBUG",
+        "SLACK_WEBHOOK_URL": "https://hooks.slack.com/services/test",
+    }
+    # 正しい引数（"/my-app/slack-webhook-url"）が渡されたか、呼び出し回数がちょうど1回だったか
+    mock_ssm.assert_called_once_with("/my-app/slack-webhook-url")
+
+
+@pytest.mark.parametrize(
+    "parameter_name, expected_name",
+    [
+        (
+            "my-app/slack-webhook-url",  # name の先頭に/なし
+            "/my-app/slack-webhook-url",
+        ),
+        (
+            "/my-app/slack-webhook-url",  # name の先頭に/あり
+            "/my-app/slack-webhook-url",
+        ),
+    ],
+)
+def test_load_aws_config_ssm_parameter_name_slash(
+    monkeypatch,
+    parameter_name,
+    expected_name,
+):
+    """SSMパラメータ名の先頭に/があってもなくても正しく処理する"""
+    # CONFIG_SCHEMA をテスト用に差し替え
+    monkeypatch.setattr(
+        config,
+        "CONFIG_SCHEMA",
+        {
+            "SLACK_WEBHOOK_URL": {
+                "type": str,
+                "required": True,
+                "default": None,
+                "source": "ssm",
+                "parameter_env": "SSM_SLACK_WEBHOOK_URL_NAME",
+            },
+        },
+    )
+
+    monkeypatch.setenv(
+        "SSM_SLACK_WEBHOOK_URL_NAME",
+        parameter_name,
+    )
+
+    mock_ssm = Mock(return_value="https://hooks.slack.com/services/test")
+    monkeypatch.setattr(
+        config,
+        "get_ssm_parameter",
+        mock_ssm,
+    )
+
+    result = config.load_aws_config()
+
+    assert result == {
+        "SLACK_WEBHOOK_URL": "https://hooks.slack.com/services/test",
+    }
+    mock_ssm.assert_called_once_with(expected_name)
+
+
+def test_load_aws_config_does_not_load_dotenv(monkeypatch):
+    """
+    load_aws_config() が load_dotenv() を呼び出さないこと
+    （AWS環境では.envを読み込まない）
+    """
+    monkeypatch.setattr(
+        config,
+        "CONFIG_SCHEMA",
+        {
+            "LOG_LEVEL": {
+                "type": str,
+                "required": False,
+                "default": "INFO",
+                "source": "env",
+            },
+        },
+    )
+
+    # load_dotenv()をモックに差し替える
+    mock_load_dotenv = Mock()
+    monkeypatch.setattr(
+        config,
+        "load_dotenv",
+        mock_load_dotenv,
+    )
+    monkeypatch.setenv("LOG_LEVEL", "DEBUG")
+
+    result = config.load_aws_config()
+
+    assert result == {"LOG_LEVEL": "DEBUG"}
+    mock_load_dotenv.assert_not_called()
+
+
+def test_load_aws_config_ssm_parameter_name_missing(monkeypatch):
+    """
+    SSMパラメータ名が未設定ならエラー
+    ・SSMパラメータ名が環境変数に設定されていなければ、ValueError が発生する。
+    ・SSM取得関数は呼び出されない。
+    """
+    monkeypatch.setattr(
+        config,
+        "CONFIG_SCHEMA",
+        {
+            "SLACK_WEBHOOK_URL": {
+                "type": str,
+                "required": True,
+                "default": None,
+                "source": "ssm",
+                "parameter_env": "SSM_SLACK_WEBHOOK_URL_NAME",
+            },
+        },
+    )
+    # 環境変数 SSM_SLACK_WEBHOOK_URL_NAME を削除
+    monkeypatch.delenv(
+        "SSM_SLACK_WEBHOOK_URL_NAME",
+        raising=False,
+    )
+    # get_ssm_parameter()をモックに差し替える
+    mock_ssm = Mock()
+    monkeypatch.setattr(
+        config,
+        "get_ssm_parameter",
+        mock_ssm,
+    )
+    # SSMパラメータ名が環境変数に設定されていなければ、ValueError
+    with pytest.raises(ValueError):
+        config.load_aws_config()
+    # SSM取得関数は呼び出されないこと
+    mock_ssm.assert_not_called()

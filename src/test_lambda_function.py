@@ -26,7 +26,7 @@ def lambda_test_env():
     print(f"ai_model_id : {os.environ.get('ai_model_id')}")
     print(f"sns_topic_arn: {os.environ.get('sns_topic_arn')}")
     print(f"summary_tone: {os.environ.get('summary_tone')}")
-    print(f"DYNAMODB_TABLE_NAME: {os.environ.get('DYNAMO_DB_TABLE_NAME')}")
+    print(f"DYNAMODB_TABLE_NAME: {os.environ.get('DYNAMODB_TABLE_NAME')}")
     print(f"LOG_LEVEL: {os.environ.get('LOG_LEVEL')}")
     print(f"MAX_PAGES_TO_FETCH: {os.environ.get('MAX_PAGES_TO_FETCH')}")
     print(f"TAG_STR: {os.environ.get('TAG_STR')}")
@@ -72,7 +72,7 @@ def calculate_ttl(ttl_days=0, ttl_hours=0, ttl_minutes=0):
 
 
 def lambda_test_db_save():
-    table_name = os.environ.get("DYNAMO_DB_TABLE_NAME")
+    table_name = os.environ.get("DYNAMODB_TABLE_NAME")
     print(f"DB保存開始：{table_name}")
 
     ttl_days = 0

@@ -5,7 +5,12 @@ variable "function_name" {
 
 variable "environment" {
   type        = string
-  description = "今の環境を示す変数（ローカル=local, AWS環境=prod）"
+  description = "今の環境そのものを示す変数（開発=dev, 本番=prod）"
+}
+
+variable "lambda_environment" {
+  type        = string
+  description = "lambdaの実行環境を示す変数（ローカル=local, AWS環境=aws）"
 }
 
 variable "project_name" {
@@ -24,6 +29,23 @@ variable "ai_model_id" {
   type = string
 }
 
+variable "summary_enabled" {
+  description = "要約機能のオン／オフ"
+  type        = string
+}
+
+variable "ssm_slack_webhook_url_name" {
+  description = "「Slack通知用のIncoming Webhook URL」のパラメータストアのリソース名"
+  type        = string
+  sensitive   = true
+}
+
+variable "ssm_error_mail_to_name" {
+  description = "「エラーメールの送信先メールアドレス」のパラメータストアのリソース名"
+  type        = string
+  sensitive   = true
+}
+
 variable "sns_topic_arn" {
   type        = string
   description = "通知先SNSのARN"
@@ -38,11 +60,6 @@ variable "dynamodb_table_name" {
   type        = string
   default     = "articles"
   description = "DynamoDBのテーブル名（環境変数用）"
-}
-
-variable "summary_tone" {
-  type        = string
-  description = "AIによる要約のトーン設定"
 }
 
 variable "log_level" {
