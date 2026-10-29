@@ -4,7 +4,7 @@ resource "null_resource" "lambda_build" {
     requirements = filesha1("${path.module}/../../../src/requirements.txt")
     # src 配下のすべてのファイルから、「先頭がドットで始まるもの」と「末尾が .example で終わるファイル」を除外して監視
     all_source_files = sha1(join("", [
-      for f in fileset("${path.module}/../../../src", "**/*") : 
+      for f in fileset("${path.module}/../../../src", "**/*") :
       filesha1("${path.module}/../../../src/${f}")
       if !can(regex("/\\.", f)) && !can(regex("\\.example$", f))
     ]))
