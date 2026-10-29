@@ -9,6 +9,11 @@ variable "environment" {
   type        = string
 }
 
+variable "lambda_environment" {
+  type        = string
+  description = "lambdaの実行環境を示す変数（ローカル=local, AWS環境=aws）"
+}
+
 # 3. 実行スケジュール設定
 variable "schedule_expression" {
   description = "EventBridgeの実行スケジュール (cron形式)"
@@ -38,6 +43,12 @@ variable "ai_model_id" {
   description = "Amazon Bedrockで使用するAIモデルのID"
   type        = string
   default     = "anthropic.claude-3-haiku-20240307-v1:0"
+}
+
+variable "summary_enabled" {
+  description = "要約機能のオン／オフ"
+  type        = bool
+  default     = false
 }
 
 # SNS

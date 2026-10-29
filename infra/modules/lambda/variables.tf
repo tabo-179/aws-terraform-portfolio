@@ -5,7 +5,12 @@ variable "function_name" {
 
 variable "environment" {
   type        = string
-  description = "今の環境を示す変数（ローカル=local, AWS環境=prod）"
+  description = "今の環境そのものを示す変数（開発=dev, 本番=prod）"
+}
+
+variable "lambda_environment" {
+  type        = string
+  description = "lambdaの実行環境を示す変数（ローカル=local, AWS環境=aws）"
 }
 
 variable "project_name" {
@@ -22,6 +27,11 @@ variable "timeout" {
 
 variable "ai_model_id" {
   type = string
+}
+
+variable "summary_enabled" {
+  description = "要約機能のオン／オフ"
+  type        = string
 }
 
 variable "ssm_slack_webhook_url_name" {

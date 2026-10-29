@@ -2,6 +2,8 @@ import os
 
 import boto3
 
+import config
+
 
 def lambda_test_ssm():
     # SSMの設定が正しく取れるかテスト
@@ -31,4 +33,14 @@ def lambda_test_env():
 
 
 def lambda_handler(event, context):
-    lambda_test_env()
+    print("Lambda handler が実行されました")
+    app_settings = config.load_config()
+    for key, value in app_settings.items():
+        print(f"キー: {key} / 中身: {value}")
+
+
+if __name__ == "__main__":
+    print("ローカル実行を開始します...")
+    app_settings = config.load_config()
+    for key, value in app_settings.items():
+        print(f"キー: {key} / 中身: {value}")

@@ -50,16 +50,18 @@ module "ssm" {
 module "lambda" {
   source = "../../modules/lambda"
 
-  function_name = local.lambda_function_name
-  environment   = var.environment
-  project_name  = var.project_name
-  memory_size   = var.lambda_memory_size
-  timeout       = var.lambda_timeout
-  ai_model_id   = var.ai_model_id
+  function_name      = local.lambda_function_name
+  environment        = var.environment
+  lambda_environment = var.lambda_environment
+  project_name       = var.project_name
+  memory_size        = var.lambda_memory_size
+  timeout            = var.lambda_timeout
+  ai_model_id        = var.ai_model_id
+  summary_enabled    = var.summary_enabled
 
   # SMSパラメータ名
   ssm_slack_webhook_url_name = local.ssm_slack_webhook_url_name
-  ssm_error_mail_to_name = local.ssm_error_mail_to_name
+  ssm_error_mail_to_name     = local.ssm_error_mail_to_name
 
   # SNSモジュールからARNを受け取る
   sns_topic_arn = module.sns.topic_arn

@@ -1,0 +1,27 @@
+AI_MODEL_ID: "test_model"
+
+SNS_TOPIC_ARN: "test_arn"
+
+DYNAMDB_TABLE_NAME: "articles" # 保存先のテーブル名（ローカルではTSVファイル名）
+
+LOG_LEVEL: "INFO" # ログ出力レベル下限（DEBUG, INFO, WARNING, ERROR, CRITICAL）
+
+MAX_PAGES_TO_FETCH: 1 # 記事の取得時に何ページ目まで見るか（API仕様でのper_pageの最大値は100）
+
+TAG_STR: "python" # 記事取得に使うタグのID
+
+ERROR_EMAIL_SUBJECT: "【自動通知】Slack通知エラーおよび処理失敗のお知らせ" # エラーメール送信時の件名
+
+MAX_ARTICLES_TO_POST: 1 # Slackに投稿する記事の最大件数
+
+PROCESS_MAX_RETRIES: 3 #処理失敗時の最大リトライ回数
+
+API_MAX_RETRIES: 3 # 記事取得APIのリトライ回数
+
+SLACK_MAX_RETRIES: 3 # Slack送信失敗時の最大リトライ回数
+
+SLACK_TIMEOUT: 10 # Slack API からレスポンスが返ってくるのを待つ最大時間（秒）
+
+SLACK_RETRY_INTERVAL: 2 # Slack送信リトライ時のインターバル時間（秒）
+
+SUMMARY_ENABLED: false # 要約機能のオンオフ (ローカルではfalse)

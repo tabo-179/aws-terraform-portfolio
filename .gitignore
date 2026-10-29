@@ -36,6 +36,8 @@ venv/
 htmlcov/
 infra/modules/lambda/dist/function.zip
 infra/modules/lambda/build/*
+# .env.example だけは例外として含める
+!.env.example
 
 # ==========================================
 # System / IDE / AWS (環境依存)
