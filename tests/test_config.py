@@ -1,4 +1,5 @@
-from unittest.mock import MagicMock, Mock, call, patch
+from pathlib import Path
+from unittest.mock import MagicMock, Mock, patch
 
 import pytest
 
@@ -21,71 +22,108 @@ def clean_env(monkeypatch):
         monkeypatch.delenv(key, raising=False)
 
 
-def test_load_config_local_success(tmp_path, monkeypatch):
-    """localではenv設定をYAML、ssm設定を.envから取得する"""
-    # 一時ディレクトリにテスト用のファイルを作成
-    config_file = tmp_path / "config.yaml"
-    config_file.write_text(
-        """
-AI_MODEL_ID: test-model
-SNS_TOPIC_ARN: test-topic
-DYNAMDB_TABLE_NAME: test-table
-ERROR_EMAIL_SUBJECT: Error occurred
-""",
-        encoding="utf-8",
-    )
-
-    env_file = tmp_path / ".env"
-    env_file.write_text(
-        """
-SLACK_WEBHOOK_URL=https://hooks.slack.com/services/test
-ERROR_MAIL_TO=admin@example.com
-""",
-        encoding="utf-8",
-    )
-
+def test_load_config_with_local_config_success(tmp_path, monkeypatch):
+    """
+    load_config() のテスト（ローカル実行時）
+    local ではload_config_from_local_files()を呼び出し、環境名を含めて返す
+    ファイルの読み込み方法自体は検証しない
+    """
     monkeypatch.setenv("LAMBDA_ENVIRONMENT", "local")
-    # 設定ファイルのパスを一時ディレクトリに作ったものに差し替え
-    monkeypatch.setattr(config, "CONFIG_PATH", config_file)
-    monkeypatch.setattr(config, "ENV_PATH", env_file)
+    # load_config_from_local_files() の結果を差し替え
+    mock_load_config_from_local_files = Mock(
+        return_value={
+            "AI_MODEL_ID": "test-model",
+            "SNS_TOPIC_ARN": "test-topic",
+            "DYNAMDB_TABLE_NAME": "test-table",
+            "ERROR_EMAIL_SUBJECT": "Error occurred",
+            "SLACK_WEBHOOK_URL": "https://hooks.slack.com/services/test",
+            "ERROR_MAIL_TO": "admin@example.com",
+        }
+    )
+    monkeypatch.setattr(
+        config,
+        "load_config_from_local_files",
+        mock_load_config_from_local_files,
+    )
+
+    # load_config_from_aws() の結果を差し替え
+    mock_load_config_from_aws = Mock()
+    monkeypatch.setattr(
+        config,
+        "load_config_from_aws",
+        mock_load_config_from_aws,
+    )
 
     result = config.load_config()
 
+    # local用の設定読み込み処理が呼び出されること
+    mock_load_config_from_local_files.assert_called_once_with()
+
+    # AWS用の設定読み込み処理は呼び出されないこと
+    mock_load_config_from_aws.assert_not_called()
+
+    # 読み込み結果の確認
     assert result["AI_MODEL_ID"] == "test-model"
     assert result["SNS_TOPIC_ARN"] == "test-topic"
     assert result["DYNAMDB_TABLE_NAME"] == "test-table"
     assert result["ERROR_EMAIL_SUBJECT"] == "Error occurred"
     assert result["SLACK_WEBHOOK_URL"] == ("https://hooks.slack.com/services/test")
     assert result["ERROR_MAIL_TO"] == "admin@example.com"
+    # 最終的に LAMBDA_ENVIRONMENT が含まれていること
+    assert result["LAMBDA_ENVIRONMENT"] == "local"
 
 
-def test_load_config_aws_success(monkeypatch):
-    """awsではenv設定をLambda環境変数から取得する"""
+def test_load_config_with_aws_success(monkeypatch):
+    """
+    load_config() のテスト（aws実行時）
+    aws環境ではload_config_from_aws()を呼び出し、環境名を含めて返す
+    """
     monkeypatch.setenv("LAMBDA_ENVIRONMENT", "aws")
-    monkeypatch.setenv("AI_MODEL_ID", "test-model")
-    monkeypatch.setenv("SNS_TOPIC_ARN", "test-topic")
-    monkeypatch.setenv("DYNAMDB_TABLE_NAME", "test-table")
-    monkeypatch.setenv("ERROR_EMAIL_SUBJECT", "Error occurred")
-    monkeypatch.setenv("SSM_SLACK_WEBHOOK_URL_NAME", "slack-webhook")
-    monkeypatch.setenv("SSM_ERROR_MAIL_TO_NAME", "error-mail-to")
 
-    # get_ssm_parameter() 自体をモックに置き換える
-    with patch("src.config.get_ssm_parameter") as mock_get_ssm_parameter:
-        mock_get_ssm_parameter.side_effect = [
-            "https://hooks.slack.com/services/test",
-            "admin@example.com",
-        ]
+    # load_config_from_local_files() の結果を差し替え
+    mock_load_config_from_local_files = Mock()
+    monkeypatch.setattr(
+        config,
+        "load_config_from_local_files",
+        mock_load_config_from_local_files,
+    )
 
-        result = config.load_config()
+    # load_config_from_aws() の結果を差し替え
+    mock_load_config_from_aws = Mock(
+        return_value={
+            # 環境変数から取得する設定
+            "AI_MODEL_ID": "test-model",
+            "SNS_TOPIC_ARN": "test-topic",
+            "DYNAMDB_TABLE_NAME": "test-table",
+            "ERROR_EMAIL_SUBJECT": "Error occurred",
+            # SSMから取得する設定
+            "SLACK_WEBHOOK_URL": "https://hooks.slack.com/services/test",
+            "ERROR_MAIL_TO": "admin@example.com",
+        }
+    )
+    monkeypatch.setattr(
+        config,
+        "load_config_from_aws",
+        mock_load_config_from_aws,
+    )
 
+    result = config.load_config()
+
+    # AWS用の設定読み込み処理が呼び出されること
+    mock_load_config_from_aws.assert_called_once_with()
+
+    # local用の設定読み込み処理は呼び出されないこと
+    mock_load_config_from_local_files.assert_not_called()
+
+    # 読み込み結果の確認
     assert result["AI_MODEL_ID"] == "test-model"
+    assert result["SNS_TOPIC_ARN"] == "test-topic"
+    assert result["DYNAMDB_TABLE_NAME"] == "test-table"
+    assert result["ERROR_EMAIL_SUBJECT"] == "Error occurred"
     assert result["SLACK_WEBHOOK_URL"] == ("https://hooks.slack.com/services/test")
     assert result["ERROR_MAIL_TO"] == "admin@example.com"
-
-    assert mock_get_ssm_parameter.call_args_list == [
-        call("/slack-webhook"),
-        call("/error-mail-to"),
-    ]
+    # 最終的に LAMBDA_ENVIRONMENT が含まれていること
+    assert result["LAMBDA_ENVIRONMENT"] == "aws"
 
 
 @pytest.mark.parametrize(
@@ -218,7 +256,35 @@ def test_get_ssm_parameter_raises_when_ssm_fails():
             config.get_ssm_parameter("/test-parameter")
 
 
-def test_load_local_config_success(tmp_path, monkeypatch):
+def test_config_yaml_not_found(tmp_path, monkeypatch):
+    """config.yaml が存在しない場合はエラーになること。"""
+
+    monkeypatch.setattr(config, "CONFIG_PATH", tmp_path / "config.yaml")
+
+    # FileNotFoundError が発生することを確認
+    with pytest.raises(FileNotFoundError, match="設定ファイルが見つかりません"):
+        config.load_config_from_local_files()
+
+
+def test_env_file_not_found(tmp_path, monkeypatch):
+    """.env が存在しない場合はエラーになること。"""
+
+    # config.yaml は存在する状態にする
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text("{}", encoding="utf-8")
+
+    # .env は存在しないパスを指定する
+    env_path = Path("/nonexistent/.env")
+
+    monkeypatch.setattr(config, "CONFIG_PATH", config_path)
+    monkeypatch.setattr(config, "ENV_PATH", env_path)
+
+    # FileNotFoundError が発生することを確認
+    with pytest.raises(FileNotFoundError, match="設定ファイルが見つかりません"):
+        config.load_config_from_local_files()
+
+
+def test_load_config_from_local_files_reads_yaml_and_dotenv(tmp_path, monkeypatch):
     """YAMLと.envからローカル設定を取得する"""
     config_file = tmp_path / "config.yaml"
     config_file.write_text(
@@ -245,7 +311,7 @@ ERROR_MAIL_TO=admin@example.com
     monkeypatch.setattr(config, "CONFIG_PATH", config_file)
     monkeypatch.setattr(config, "ENV_PATH", env_file)
 
-    result = config.load_local_config()
+    result = config.load_config_from_local_files()
 
     # source="env" の設定は config.yaml から取得する
     assert result["AI_MODEL_ID"] == "test-model"
@@ -260,7 +326,7 @@ ERROR_MAIL_TO=admin@example.com
     assert result["ERROR_MAIL_TO"] == "admin@example.com"
 
 
-def test_load_local_config_does_not_call_ssm(tmp_path, monkeypatch):
+def test_load_config_from_local_files_does_not_call_ssm(tmp_path, monkeypatch):
     """ローカル設定の読み込みではAWSのSSMを呼び出さない"""
     config_file = tmp_path / "config.yaml"
     config_file.write_text(
@@ -286,7 +352,7 @@ ERROR_MAIL_TO=admin@example.com
     monkeypatch.setattr(config, "ENV_PATH", env_file)
 
     with patch.object(config, "get_ssm_parameter") as mock_get_ssm:
-        config.load_local_config()
+        config.load_config_from_local_files()
 
     mock_get_ssm.assert_not_called()  # メソッドが呼び出しされないことを確認
 
@@ -397,8 +463,9 @@ def test_validate_config_raises_when_boolean_is_invalid(value):
         config.validate_config(raw_config)
 
 
-def test_load_aws_config_success(monkeypatch):
+def test_load_config_from_aws_success(monkeypatch):
     """
+    load_config_from_aws() のテスト
     AWS環境から設定を正しく取得できることを確認する
     CONFIG_SCHEMAよりも実際の環境変数を優先することを確認する
     """
@@ -424,28 +491,30 @@ def test_load_aws_config_success(monkeypatch):
     )
     # 実際の環境変数をモック（こちらが取得されるはず）
     monkeypatch.setenv("LOG_LEVEL", "DEBUG")
+    expected_name = "/my-app/slack-webhook-url"
+    expected_value = "https://hooks.slack.com/services/test"
     monkeypatch.setenv(
         "SSM_SLACK_WEBHOOK_URL_NAME",
-        "/my-app/slack-webhook-url",
+        expected_name,
     )
 
-    # get_ssm_parameter()をモックに差し替える
-    mock_ssm = Mock(return_value=("https://hooks.slack.com/services/test"))
+    # get_ssm_parameter()自体をモックに差し替える
+    mock_ssm = Mock(return_value=(expected_value))
     monkeypatch.setattr(
         config,  # 差し替え対象の関数があるモジュール
         "get_ssm_parameter",  # 差し替える関数の名前
         mock_ssm,  # 差し替え後に使う処理
     )
     # テスト対象を実行
-    result = config.load_aws_config()
+    result = config.load_config_from_aws()
 
     # 結果を確認
     assert result == {
         "LOG_LEVEL": "DEBUG",
-        "SLACK_WEBHOOK_URL": "https://hooks.slack.com/services/test",
+        "SLACK_WEBHOOK_URL": expected_value,
     }
-    # 正しい引数（"/my-app/slack-webhook-url"）が渡されたか、呼び出し回数がちょうど1回だったか
-    mock_ssm.assert_called_once_with("/my-app/slack-webhook-url")
+    # 想定する引数（"/my-app/slack-webhook-url"）が渡されたか、呼び出し回数がちょうど1回だったか
+    mock_ssm.assert_called_once_with(expected_name)
 
 
 @pytest.mark.parametrize(
@@ -461,7 +530,7 @@ def test_load_aws_config_success(monkeypatch):
         ),
     ],
 )
-def test_load_aws_config_ssm_parameter_name_slash(
+def test_load_config_from_aws_ssm_parameter_name_slash(
     monkeypatch,
     parameter_name,
     expected_name,
@@ -494,7 +563,7 @@ def test_load_aws_config_ssm_parameter_name_slash(
         mock_ssm,
     )
 
-    result = config.load_aws_config()
+    result = config.load_config_from_aws()
 
     assert result == {
         "SLACK_WEBHOOK_URL": "https://hooks.slack.com/services/test",
@@ -502,9 +571,9 @@ def test_load_aws_config_ssm_parameter_name_slash(
     mock_ssm.assert_called_once_with(expected_name)
 
 
-def test_load_aws_config_does_not_load_dotenv(monkeypatch):
+def test_load_config_from_aws_does_not_load_dotenv(monkeypatch):
     """
-    load_aws_config() が load_dotenv() を呼び出さないこと
+    load_config_from_aws() が load_dotenv() を呼び出さないこと
     （AWS環境では.envを読み込まない）
     """
     monkeypatch.setattr(
@@ -529,13 +598,13 @@ def test_load_aws_config_does_not_load_dotenv(monkeypatch):
     )
     monkeypatch.setenv("LOG_LEVEL", "DEBUG")
 
-    result = config.load_aws_config()
+    result = config.load_config_from_aws()
 
     assert result == {"LOG_LEVEL": "DEBUG"}
     mock_load_dotenv.assert_not_called()
 
 
-def test_load_aws_config_ssm_parameter_name_missing(monkeypatch):
+def test_load_config_from_aws_ssm_parameter_name_missing(monkeypatch):
     """
     SSMパラメータ名が未設定ならエラー
     ・SSMパラメータ名が環境変数に設定されていなければ、ValueError が発生する。
@@ -568,6 +637,6 @@ def test_load_aws_config_ssm_parameter_name_missing(monkeypatch):
     )
     # SSMパラメータ名が環境変数に設定されていなければ、ValueError
     with pytest.raises(ValueError):
-        config.load_aws_config()
+        config.load_config_from_aws()
     # SSM取得関数は呼び出されないこと
     mock_ssm.assert_not_called()
