@@ -24,18 +24,22 @@ def setup_logger(app_settings):
         logger.removeHandler(handler)  # ロガーから外す
         handler.close()  # ハンドラーが使用していたリソースを解放
 
-    # ローカル環境ではファイルに出力
+    stream_handler = logging.StreamHandler(sys.stdout)  # 標準出力に出力する設定
+
+    # ローカル環境ではファイルと標準出力の両方に出力
     if app_settings["LAMBDA_ENVIRONMENT"] == "local":
-        # ファイルにログを書き込むためのハンドラー
-        handler = logging.FileHandler(LOCAL_LOG_PATH, encoding="utf-8")
         # フォーマッターを作成
         formatter = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
-    # AWS環境（ローカル以外）では標準出力に出力
+        # ファイルにログを書き込むためのハンドラー
+        file_handler = logging.FileHandler(LOCAL_LOG_PATH, encoding="utf-8")
+        file_handler.setFormatter(formatter)  # フォーマッターをファイル出力用ハンドラーに設定
+        logger.addHandler(file_handler)  # ロガーにファイル出力用ハンドラーを追加する
+    # AWS環境（ローカル以外）では標準出力に出力、日時は無し
     else:
-        handler = logging.StreamHandler(sys.stdout)  # 標準出力に出力する設定
+        # フォーマッターを作成
         formatter = logging.Formatter("[%(levelname)s] %(message)s")
 
-    handler.setFormatter(formatter)  # フォーマッターをハンドラーに設定
-    logger.addHandler(handler)  # ロガーにハンドラーを追加する
+    stream_handler.setFormatter(formatter)  # フォーマッターをハンドラーに設定
+    logger.addHandler(stream_handler)  # ロガーにハンドラーを追加する
 
     return logger

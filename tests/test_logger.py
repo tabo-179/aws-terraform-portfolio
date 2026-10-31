@@ -2,8 +2,10 @@
 import src.logger as src_logger
 
 
-def test_local_environment_writes_to_file(tmp_path, monkeypatch):
-    """ローカル環境ではログがファイルに出力されること。"""
+def test_local_environment_writes_to_file(tmp_path, monkeypatch, capsys):
+    """
+    ローカル環境ではログがファイルと標準出力に出力されること
+    """
     log_file_path = tmp_path / "app.log"
 
     app_settings = {
@@ -11,7 +13,7 @@ def test_local_environment_writes_to_file(tmp_path, monkeypatch):
         "LOG_LEVEL": "INFO",
     }
     # 「LOCAL_LOG_PATH」の値をモック
-    monkeypatch.setattr(src_logger, "LOCAL_LOG_PATH", log_file_path)
+    monkeypatch.setattr(src_logger, "LOCAL_LOG_PATH", str(log_file_path))
 
     logger = src_logger.setup_logger(app_settings)
     logger.info("ログです")
@@ -19,8 +21,13 @@ def test_local_environment_writes_to_file(tmp_path, monkeypatch):
     for handler in logger.handlers:
         handler.flush()
 
+    # ファイルへの出力を確認
     assert log_file_path.exists()
     assert "ログです" in log_file_path.read_text(encoding="utf-8")
+
+    # 標準出力への出力を確認
+    captured = capsys.readouterr()
+    assert "ログです" in captured.out
 
 
 def test_aws_environment_writes_to_stdout(capsys):
@@ -33,9 +40,9 @@ def test_aws_environment_writes_to_stdout(capsys):
 
     logger = src_logger.setup_logger(app_settings)
     logger.info("AWSのログです")
+
     # capsys：プログラムの標準出力・標準エラー出力を捕まえるための機能
     captured = capsys.readouterr()
-
     assert "AWSのログです" in captured.out
     assert captured.err == ""
 
