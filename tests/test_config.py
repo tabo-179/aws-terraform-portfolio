@@ -1,3 +1,4 @@
+from pathlib import Path
 from unittest.mock import MagicMock, Mock, patch
 
 import pytest
@@ -70,35 +71,6 @@ def test_load_config_with_local_config_success(tmp_path, monkeypatch):
     assert result["ERROR_MAIL_TO"] == "admin@example.com"
     # 最終的に LAMBDA_ENVIRONMENT が含まれていること
     assert result["LAMBDA_ENVIRONMENT"] == "local"
-
-
-# def test_load_config_aws_success(monkeypatch):
-#     """awsではenv設定をLambda環境変数から取得する"""
-#     monkeypatch.setenv("LAMBDA_ENVIRONMENT", "aws")
-#     monkeypatch.setenv("AI_MODEL_ID", "test-model")
-#     monkeypatch.setenv("SNS_TOPIC_ARN", "test-topic")
-#     monkeypatch.setenv("DYNAMDB_TABLE_NAME", "test-table")
-#     monkeypatch.setenv("ERROR_EMAIL_SUBJECT", "Error occurred")
-#     monkeypatch.setenv("SSM_SLACK_WEBHOOK_URL_NAME", "slack-webhook")
-#     monkeypatch.setenv("SSM_ERROR_MAIL_TO_NAME", "error-mail-to")
-
-#     # get_ssm_parameter() 自体をモックに置き換える
-#     with patch("src.config.get_ssm_parameter") as mock_get_ssm_parameter:
-#         mock_get_ssm_parameter.side_effect = [
-#             "https://hooks.slack.com/services/test",
-#             "admin@example.com",
-#         ]
-
-#         result = config.load_config()
-
-#     assert result["AI_MODEL_ID"] == "test-model"
-#     assert result["SLACK_WEBHOOK_URL"] == ("https://hooks.slack.com/services/test")
-#     assert result["ERROR_MAIL_TO"] == "admin@example.com"
-
-#     assert mock_get_ssm_parameter.call_args_list == [
-#         call("/slack-webhook"),
-#         call("/error-mail-to"),
-#     ]
 
 
 def test_load_config_with_aws_success(monkeypatch):
@@ -282,6 +254,34 @@ def test_get_ssm_parameter_raises_when_ssm_fails():
     with patch("src.config.boto3.client", return_value=mock_ssm):
         with pytest.raises(RuntimeError, match="SSM unavailable"):
             config.get_ssm_parameter("/test-parameter")
+
+
+def test_config_yaml_not_found(tmp_path, monkeypatch):
+    """config.yaml が存在しない場合はエラーになること。"""
+
+    monkeypatch.setattr(config, "CONFIG_PATH", tmp_path / "config.yaml")
+
+    # FileNotFoundError が発生することを確認
+    with pytest.raises(FileNotFoundError, match="設定ファイルが見つかりません"):
+        config.load_config_from_local_files()
+
+
+def test_env_file_not_found(tmp_path, monkeypatch):
+    """.env が存在しない場合はエラーになること。"""
+
+    # config.yaml は存在する状態にする
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text("{}", encoding="utf-8")
+
+    # .env は存在しないパスを指定する
+    env_path = Path("/nonexistent/.env")
+
+    monkeypatch.setattr(config, "CONFIG_PATH", config_path)
+    monkeypatch.setattr(config, "ENV_PATH", env_path)
+
+    # FileNotFoundError が発生することを確認
+    with pytest.raises(FileNotFoundError, match="設定ファイルが見つかりません"):
+        config.load_config_from_local_files()
 
 
 def test_load_config_from_local_files_reads_yaml_and_dotenv(tmp_path, monkeypatch):

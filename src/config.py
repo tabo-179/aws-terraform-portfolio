@@ -184,7 +184,16 @@ def get_ssm_parameter(name: str) -> str:
 
 # TODO: ローカルにファイルがない場合の対応まだ
 def load_config_from_local_files() -> dict:
-    """ローカルの設定ファイルから設定を取得する"""
+    """
+    ローカルの設定ファイルから設定を取得する
+    """
+    # config.yaml の存在確認
+    if not CONFIG_PATH.exists():
+        raise FileNotFoundError(f"設定ファイルが見つかりません: {CONFIG_PATH}")
+    # .env の存在確認
+    if not ENV_PATH.exists():
+        raise FileNotFoundError(f"設定ファイルが見つかりません: {ENV_PATH}")
+
     # config.yaml を読み込む
     with CONFIG_PATH.open("r", encoding="utf-8") as file:
         yaml_config = yaml.safe_load(file) or {}
