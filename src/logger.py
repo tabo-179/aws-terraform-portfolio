@@ -1,8 +1,10 @@
 import logging
 import sys
+from pathlib import Path
 
 # ローカル実行時のログファイルのパス（基本的に固定）
-LOCAL_LOG_PATH = "app.log"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+LOCAL_LOG_PATH = PROJECT_ROOT / "app.log"
 
 
 def setup_logger(app_settings):
