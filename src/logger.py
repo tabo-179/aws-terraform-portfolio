@@ -20,6 +20,9 @@ def setup_logger(app_settings):
     logger = logging.getLogger("app")  # appという名前（名前は任意）のロガーを取得
     logger.setLevel(app_settings["LOG_LEVEL"])
 
+    # root loggerへのログの伝播を止める
+    logger.propagate = False
+
     # 既存のハンドラー（ログの出力先を担当するもの）を削除
     # 初期化を繰り返すとハンドラーが蓄積する可能性があるため削除
     for handler in list(logger.handlers):
