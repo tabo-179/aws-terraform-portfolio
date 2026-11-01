@@ -3,6 +3,7 @@ resource "aws_cloudwatch_event_rule" "this" {
   name                = "tech-brief-dev-summarizer-sched" # 命名規則準拠
   description         = "Lambdaを定期実行するためのスケジュールルール"
   schedule_expression = var.schedule_expression
+  state               = "DISABLED" # EventBridgeのステータスを無効にする（起動しなくなる）
 }
 
 # --- 2. EventBridge ターゲット（呼び出すリソースの指定） ---
