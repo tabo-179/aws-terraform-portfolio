@@ -1,6 +1,8 @@
 import os
+from pathlib import Path
 
 import boto3
+from botocore.exceptions import ClientError
 
 import config
 import logger
@@ -33,6 +35,42 @@ def lambda_test_env():
     print(f"ssm_value:{ssm_value}")
 
 
+def lambda_test_bedrock():
+    print("bedrockのテスト")
+    client = boto3.client("bedrock-runtime", region_name="ap-northeast-1")
+    ai_model_id = os.environ.get("AI_MODEL_ID")
+
+    test_prompt_path = Path(__file__).resolve().parent / "templates" / "test_prompt.txt"
+    test_prompt = None
+    try:
+        test_prompt = test_prompt_path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        print(f"ファイルが見つかりません: {test_prompt_path}")
+        return
+    except Exception as e:
+        print(f"ファイル読み込み失敗: {e}")
+        return
+    # Converse APIの形式にメッセージを格納
+    messages = [{"role": "user", "content": [{"text": test_prompt}]}]
+
+    try:
+        # APIの呼び出し
+        response = client.converse(
+            modelId=ai_model_id,
+            messages=messages,
+            inferenceConfig={
+                "maxTokens": 500,  # 出力の最大トークン数
+                "temperature": 0.2,  # 0に近いほど事実に基づいたブレのない出力になります
+            },
+        )
+        # 結果（要約文）の取り出し
+        summary = response["output"]["message"]["content"][0]["text"]
+        return summary
+    except ClientError as e:
+        print(f"エラーが発生しました: {e.response['Error']['Message']}")
+        return None
+
+
 def lambda_handler(event, context):
     app_settings = config.load_config()
     app_logger = logger.setup_logger(app_settings)
@@ -41,6 +79,10 @@ def lambda_handler(event, context):
     app_logger.info(f"LAMBDA_ENVIRONMENT={app_settings['LAMBDA_ENVIRONMENT']}")
     for key, value in app_settings.items():
         app_logger.debug(f"キー: {key} / 中身: {value}")
+
+    summary = lambda_test_bedrock()
+    print("要約結果")
+    print(summary)
 
 
 if __name__ == "__main__":
