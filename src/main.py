@@ -6,6 +6,7 @@ from botocore.exceptions import ClientError
 
 import config
 import logger
+import utils
 
 
 def lambda_test_ssm():
@@ -74,15 +75,22 @@ def lambda_test_bedrock():
 def lambda_handler(event, context):
     app_settings = config.load_config()
     app_logger = logger.setup_logger(app_settings)
-
     app_logger.info("Lambda handler 実行")
     app_logger.info(f"LAMBDA_ENVIRONMENT={app_settings['LAMBDA_ENVIRONMENT']}")
-    for key, value in app_settings.items():
-        app_logger.debug(f"キー: {key} / 中身: {value}")
 
-    summary = lambda_test_bedrock()
-    print("要約結果")
-    print(summary)
+    TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
+    template_path = TEMPLATE_DIR / "main_message.txt"
+    template = utils.load_template(template_path)
+    app_logger.info("【読み込んだテンプレート】")
+    app_logger.info(template)
+
+    values = {
+        "articles_count": "1",
+        "articles": "aaaaa",
+    }
+    result = utils.render_template(template, values)
+    app_logger.info("\n【置換結果】")
+    app_logger.info(result)
 
 
 if __name__ == "__main__":
@@ -91,5 +99,17 @@ if __name__ == "__main__":
 
     app_logger.info("ローカル実行を開始します...")
     app_logger.info(f"LAMBDA_ENVIRONMENT={app_settings['LAMBDA_ENVIRONMENT']}")
-    for key, value in app_settings.items():
-        app_logger.debug(f"キー: {key} / 中身: {value}")
+
+    TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
+    template_path = TEMPLATE_DIR / "main_message.txt"
+    template = utils.load_template(template_path)
+    app_logger.debug("【読み込んだテンプレート】")
+    app_logger.debug(template)
+
+    values = {
+        "articles_count": "1",
+        "articles": "aaaaa",
+    }
+    result = utils.render_template(template, values)
+    app_logger.debug("\n【置換結果】")
+    app_logger.debug(result)
