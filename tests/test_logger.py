@@ -1,10 +1,22 @@
-# import src.config as config
+from pathlib import Path
+
+import pytest
+
 import src.logger as src_logger
 
 
-def test_local_environment_writes_to_file(tmp_path, monkeypatch, capsys):
+def test_local_environment_writes_to_file(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     """
     ローカル環境ではログがファイルと標準出力に出力されること
+
+    Args:
+        tmp_path (Path): テスト専用の一時ディレクトリ。
+        monkeypatch (pytest.MonkeyPatch): オブジェクトの属性をモックする機能。
+        capsys (pytest.CaptureFixture[str]): 標準出力・標準エラー出力を捕捉する機能。
     """
     log_file_path = tmp_path / "app.log"
 
@@ -30,8 +42,15 @@ def test_local_environment_writes_to_file(tmp_path, monkeypatch, capsys):
     assert "ログです" in captured.out
 
 
-def test_aws_environment_writes_to_stdout(capsys):
-    """AWS環境ではログが標準出力に出力されること。"""
+def test_aws_environment_writes_to_stdout(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """
+    AWS環境ではログが標準出力に出力されること。
+
+    Args:
+        capsys (pytest.CaptureFixture[str]): 標準出力・標準エラー出力を捕捉する機能。
+    """
 
     app_settings = {
         "LAMBDA_ENVIRONMENT": "aws",
@@ -47,8 +66,15 @@ def test_aws_environment_writes_to_stdout(capsys):
     assert captured.err == ""
 
 
-def test_aws_environment_does_not_include_timestamp(capsys):
-    """AWS環境ではログに日時が付かないこと。"""
+def test_aws_environment_does_not_include_timestamp(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """
+    AWS環境ではログに日時が付かないことを確認する。
+
+    Args:
+        capsys (pytest.CaptureFixture[str]): 標準出力・標準エラー出力を捕捉する機能。
+    """
 
     app_settings = {
         "LAMBDA_ENVIRONMENT": "aws",
@@ -63,8 +89,15 @@ def test_aws_environment_does_not_include_timestamp(capsys):
     assert captured.out.strip() == "[INFO] AWSのログです"
 
 
-def test_log_level_info_excludes_debug(capsys):
-    """ログレベルがINFOの場合、DEBUGログは出力されないこと。"""
+def test_log_level_info_excludes_debug(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """
+    ログレベルがINFOの場合、DEBUGログは出力されないことを確認する。
+
+    Args:
+        capsys (pytest.CaptureFixture[str]): 標準出力・標準エラー出力を捕捉する機能。
+    """
 
     app_settings = {
         "LAMBDA_ENVIRONMENT": "aws",
@@ -82,8 +115,15 @@ def test_log_level_info_excludes_debug(capsys):
     assert "[INFO] 通常ログです" in captured.out
 
 
-def test_handlers_are_not_duplicated(capsys):
-    """setup_logger()を複数回呼んでもHandlerが重複しないこと。"""
+def test_handlers_are_not_duplicated(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """
+    setup_logger()を複数回呼んでもHandlerが重複しないことを確認する。
+
+    Args:
+        capsys (pytest.CaptureFixture[str]): 標準出力・標準エラー出力を捕捉する機能。
+    """
 
     app_settings = {
         "LAMBDA_ENVIRONMENT": "aws",
@@ -101,9 +141,15 @@ def test_handlers_are_not_duplicated(capsys):
     assert len(logger.handlers) == 1
 
 
-def test_exception_logs_stack_trace(capsys):
-    """logger.exception()で例外情報とスタックトレースが出力されること。"""
+def test_exception_logs_stack_trace(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """
+    logger.exception()で例外情報とスタックトレースが出力されることを確認する。
 
+    Args:
+        capsys (pytest.CaptureFixture[str]): 標準出力・標準エラー出力を捕捉する機能。
+    """
     app_settings = {
         "LAMBDA_ENVIRONMENT": "aws",
         "LOG_LEVEL": "INFO",
