@@ -1,22 +1,21 @@
 import os
 from pathlib import Path
+from typing import Any
 
 import boto3
 import yaml
 from dotenv import load_dotenv
 
 # ローカル実行時の設定ファイルのパス（基本的に固定）
-PROJECT_ROOT = (
-    Path(__file__).resolve().parent.parent
-)  # config.py の場所を基準に設定ファイルを参照する
-CONFIG_PATH = PROJECT_ROOT / "local_config" / "config.yaml"
-ENV_PATH = PROJECT_ROOT / "local_config" / ".env"
+PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
+CONFIG_PATH: Path = PROJECT_ROOT / "local_config" / "config.yaml"
+ENV_PATH: Path = PROJECT_ROOT / "local_config" / ".env"
 
 # 「LAMBDA_ENVIRONMENT」のとりうる値
-LAMBDA_ENVIRONMENT_VALUES = ("local", "aws")
+LAMBDA_ENVIRONMENT_VALUES: tuple[str, ...] = ("local", "aws")
 
 # 環境変数の設定情報
-CONFIG_SCHEMA = {
+CONFIG_SCHEMA: dict[str, dict[str, Any]] = {
     "AI_MODEL_ID": {
         "type": str,
         "required": True,  # Trueの場合、値が必須
@@ -124,9 +123,20 @@ def validate_schema() -> None:
     """CONFIG_SCHEMAの定義自体を検証する"""
 
 
-def validate_config(raw_config: dict) -> dict:
-    """必須チェック・デフォルト値適用・型変換を行う"""
-    config = {}
+def validate_config(raw_config: dict[str, object]) -> dict[str, object]:
+    """
+    設定値の必須チェック、デフォルト値の適用、型変換を行った結果の辞書を返す
+
+    Args:
+        raw_config: 検証対象の設定値を格納した辞書。
+
+    Returns:
+        dict[str, object]: 検証・型変換後の設定値。
+
+    Raises:
+        ValueError: 必須項目が未設定の場合。
+        ValueError: 設定値を指定された型に変換できない場合。"""
+    config: dict[str, object] = {}
 
     for key, schema in CONFIG_SCHEMA.items():
         value = raw_config.get(key)
@@ -134,7 +144,7 @@ def validate_config(raw_config: dict) -> dict:
         # 必須項目のチェック
         if value is None or (isinstance(value, str) and not value.strip()):
             if schema["required"]:
-                raise ValueError(f"Required config '{key}' is missing")
+                raise ValueError(f"必須の設定値が設定されていません: {key}")
 
             # 任意項目が未設定ならデフォルト値を使う
             value = schema["default"]
@@ -158,14 +168,14 @@ def validate_config(raw_config: dict) -> dict:
                     elif normalized_value == "false":
                         converted_value = False
                     else:
-                        raise ValueError(f"Invalid boolean value for '{key}': {value}")
+                        raise ValueError(f"真偽値として不正な設定値です: {key}={value}")
                 else:
-                    raise ValueError(f"Invalid boolean value for '{key}': {value}")
+                    raise ValueError(f"真偽値として不正な設定値です: {key}={value}")
             else:
                 converted_value = expected_type(value)
 
         except (TypeError, ValueError) as exc:
-            raise ValueError(f"Invalid value for config '{key}': {value!r}") from exc
+            raise ValueError(f"設定値の型変換に失敗しました: {key}={value!r}") from exc
 
         config[key] = converted_value
 
@@ -173,7 +183,19 @@ def validate_config(raw_config: dict) -> dict:
 
 
 def get_ssm_parameter(name: str) -> str:
-    """AWS Systems Manager Parameter Storeから値を取得する"""
+    """
+    AWS Systems Manager Parameter Storeから設定値を取得する。
+
+    Args:
+        name: 取得対象のSSMパラメータ名。
+
+    Returns:
+        str: 取得したパラメータの値。
+
+    Raises:
+        botocore.exceptions.ClientError: SSMからの取得に失敗した場合。
+        botocore.exceptions.BotoCoreError: AWS SDKの処理でエラーが発生した場合。
+    """
     ssm = boto3.client("ssm")
     response = ssm.get_parameter(
         Name=name,
@@ -182,10 +204,20 @@ def get_ssm_parameter(name: str) -> str:
     return response["Parameter"]["Value"]
 
 
-# TODO: ローカルにファイルがない場合の対応まだ
-def load_config_from_local_files() -> dict:
+def load_config_from_local_files() -> dict[str, object]:
     """
-    ローカルの設定ファイルから設定を取得する
+    ローカルの設定ファイルから設定値を取得する。
+
+    CONFIG_SCHEMAのsourceに応じて、config.yamlまたは.envから取得する。
+
+    Returns:
+        dict[str, object]: 取得した設定値。
+
+    Raises:
+        FileNotFoundError: config.yamlまたは.envが存在しない場合。
+        OSError: 設定ファイルの読み込みに失敗した場合。
+        yaml.YAMLError: config.yamlの書式が不正な場合。
+        ValueError: 未対応の設定値取得元が指定されている場合。
     """
     # config.yaml の存在確認
     if not CONFIG_PATH.exists():
@@ -200,7 +232,7 @@ def load_config_from_local_files() -> dict:
     # .env から環境変数を読み込む
     load_dotenv(ENV_PATH)
 
-    config = {}
+    config: dict[str, object] = {}
 
     # CONFIG_SCHEMA の source に応じて値を取得する
     for key, schema in CONFIG_SCHEMA.items():
@@ -209,18 +241,25 @@ def load_config_from_local_files() -> dict:
         elif schema["source"] == "ssm":
             config[key] = os.getenv(key)
         else:
-            raise ValueError(f"Unsupported config source: {schema['source']}")
+            raise ValueError(f"未対応の設定値取得元です: {schema['source']}")
     return config
 
 
-def load_config_from_aws() -> dict:
+def load_config_from_aws() -> dict[str, object]:
     """
-    AWS環境から設定を取得する
-    ・CONFIG_SCHEMAよりも実際の環境変数を優先する
-    ・.envもyamlも読み込まない
-    ・SSMパラメータ名が環境変数に設定されていなければ、ValueError が発生する。
+    AWS環境から設定値を取得する。
+    CONFIG_SCHEMAのsourceに応じて、環境変数またはSSMから取得する。
+    .envやconfig.yamlは読み込まない。
+
+    Returns:
+        dict[str, object]: 取得した設定値。
+
+    Raises:
+        ValueError: SSMパラメータ名を取得する環境変数が未定義の場合。
+        ValueError: SSMパラメータ名が未設定の場合。
+        ValueError: 未対応の設定値取得元が指定されている場合。
     """
-    config = {}
+    config: dict[str, object] = {}
 
     for key, schema in CONFIG_SCHEMA.items():
         if schema["source"] == "env":
@@ -231,32 +270,40 @@ def load_config_from_aws() -> dict:
 
             # parameter_envの定義がない場合はエラー
             if not parameter_env:
-                raise ValueError(f"SSM parameter environment variable name is missing: {key}")
+                raise ValueError(f"SSMパラメータ名を取得する環境変数が定義されていません: {key}")
 
             # SSMパラメータ名を環境変数から取得
             parameter_name = os.getenv(parameter_env)
-            # とった値の先頭に "/" がなければ追加
+            # SSMパラメータ名の先頭に "/" がなければ追加
             if parameter_name and not parameter_name.startswith("/"):
                 parameter_name = f"/{parameter_name}"
 
             # SSMパラメータ名が未設定・空の場合はエラー
             if not parameter_name or not parameter_name.strip():
-                raise ValueError(f"SSM parameter name is missing: {parameter_env}")
+                raise ValueError(f"SSMパラメータ名が設定されていません: {parameter_env}")
 
             # SSMから設定値を取得
             config[key] = get_ssm_parameter(parameter_name)
 
         else:
-            raise ValueError(f"Unsupported config source: {schema['source']}")
+            raise ValueError(f"未対応の設定値取得元です: {schema['source']}")
 
     return config
 
 
-def load_config() -> dict:
+def load_config() -> dict[str, object]:
     """
-    実行環境の指定（LAMBDA_ENVIRONMENT）に応じて設定を読み込む
-    最初の「LAMBDA_ENVIRONMENT」チェックで想定外の値ならその時点でエラー
-    最後にLAMBDA_ENVIRONMENT自身も追加する
+    実行環境に応じて設定値を取得し、検証する。
+    最初にLAMBDA_ENVIRONMENTを確認し、想定外の値の場合はエラーとする。
+    設定値の取得・検証後、LAMBDA_ENVIRONMENT自身も設定に追加する。
+
+    Returns:
+        dict[str, object]: 検証済みの設定値。
+
+    Raises:
+        ValueError: LAMBDA_ENVIRONMENTが未設定または想定外の値の場合。
+        ValueError: 設定値の検証に失敗した場合。
+        FileNotFoundError: ローカルの設定ファイルが存在しない場合。
     """
 
     environment = os.getenv("LAMBDA_ENVIRONMENT")
