@@ -309,7 +309,7 @@ def load_config() -> dict[str, object]:
     environment = os.getenv("LAMBDA_ENVIRONMENT")
     if environment not in LAMBDA_ENVIRONMENT_VALUES:
         values = ", ".join(LAMBDA_ENVIRONMENT_VALUES)
-        raise ValueError(f"LAMBDA_ENVIRONMENT={environment}. LAMBDA_ENVIRONMENT must be :{values}")
+        raise ValueError(f"LAMBDA_ENVIRONMENTの値が不正です: {environment}。使用可能な値: {values}")
 
     if environment == "local":
         config = load_config_from_local_files()

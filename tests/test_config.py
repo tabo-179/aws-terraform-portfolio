@@ -187,19 +187,40 @@ def test_load_config_uses_default_values(monkeypatch: pytest.MonkeyPatch) -> Non
             assert type(result[key]) is schema["type"]
 
 
-def test_load_config_raises_when_required_value_is_missing(
+def test_load_config_raises_when_ssm_parameter_environment_is_not_defined(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """必須設定が不足している場合にValueErrorを送出"""
+    """SSMパラメータ名を取得する環境変数名が未定義の場合にValueErrorを送出"""
     monkeypatch.setenv("LAMBDA_ENVIRONMENT", "aws")
+    schema = config.CONFIG_SCHEMA.copy()
+    schema["SLACK_WEBHOOK_URL"] = {
+        **config.CONFIG_SCHEMA["SLACK_WEBHOOK_URL"],
+        "parameter_env": None,
+    }
+    monkeypatch.setattr(config, "CONFIG_SCHEMA", schema)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError,
+        match="SSMパラメータ名を取得する環境変数が定義されていません",
+    ):
         config.load_config()
 
-    # TODO: 警告ログが出てるかどうかのテスト
+
+def test_load_config_raises_when_ssm_parameter_name_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """SSMパラメータ名を取得する環境変数の値が未設定の場合にValueErrorを送出する。"""
+    monkeypatch.setenv("LAMBDA_ENVIRONMENT", "aws")
+    monkeypatch.setenv("SSM_SLACK_WEBHOOK_URL_NAME", "")
+
+    with pytest.raises(
+        ValueError,
+        match="SSMパラメータ名が設定されていません",
+    ):
+        config.load_config()
 
 
-@pytest.mark.parametrize("lambda_environment", ["", "staging", "dev", "aws"])
+@pytest.mark.parametrize("lambda_environment", ["", "staging", "dev"])
 def test_load_config_raises_when_environment_is_unsupported(
     monkeypatch: pytest.MonkeyPatch,
     lambda_environment: str,
@@ -207,10 +228,14 @@ def test_load_config_raises_when_environment_is_unsupported(
     """未対応の環境名が指定された場合にValueErrorを送出"""
     monkeypatch.setenv("LAMBDA_ENVIRONMENT", lambda_environment)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError,
+        match=(
+            rf"LAMBDA_ENVIRONMENTの値が不正です: {lambda_environment}。"
+            r"使用可能な値: local, aws"
+        ),
+    ):
         config.load_config()
-
-    # TODO: エラーログが出てるかどうかのテスト
 
 
 def test_load_config_raises_when_ssm_parameter_cannot_be_retrieved(
@@ -232,8 +257,6 @@ def test_load_config_raises_when_ssm_parameter_cannot_be_retrieved(
     ):
         with pytest.raises(RuntimeError, match="SSM unavailable"):
             config.load_config()
-
-    # TODO: エラーログが出てるかどうかのテスト
 
 
 def test_get_ssm_parameter_returns_parameter_value() -> None:
