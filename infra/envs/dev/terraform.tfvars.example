@@ -14,12 +14,13 @@ project_name = "tech-brief"
 environment = "dev"
 
 # 2. 通知設定
-# 通知先のSNSトピック名などに反映されます
 slack_webhook_url = "https://hooks.slack.com/services/..."
+error_mail_to = "あああ@gmail.com"
+notification_email = "あああ@gmail.com" # SNS用の通知先メール
 
 # 3. 実行スケジュール設定
 # 日本時間 毎日午前8時 (UTC 23:00) 実行
-schedule_expression = "cron(0 23 * * ? *)"
+schedule_expression = "cron(0 23 * * ? *)" # 現状では固定値でセットしている
 
 # 4. リソーススペック・AI設定
 # AI要約はメモリ消費が激しいため、必要に応じて調整
@@ -27,14 +28,23 @@ lambda_memory_size = 128
 # コスト削減のため、ログは1週間で自動削除
 log_retention_days = 7
 # 使用するBedrockのモデルIDを指定
-ai_model_id        = "anthropic.claude-3-haiku-20240307-v1:0"
+ai_model_id = "apac.amazon.nova-micro-v1:0" # APAC Nova Micro
 
-# 5. アプリケーション設定 (遊び心 & 取得条件)
-# AIに指示する要約のトーン (例: "プロフェッショナル", "ギャル風", "要点のみ")
-summary_tone = "エンジニア向けに簡潔かつ技術的に正確な内容で"
+# 5. アプリケーション設定
+lambda_environment = "aws" # lambda実行環境の判断用
+tag_str              = "python"
+log_level            = "INFO"
+max_pages_to_fetch   = 1
+error_email_subject  = "エラーメール送信時の件名"
+enable_summary       = false
+max_articles_to_post = 1
 
-# 取得対象のRSSフィードや記事のURL
-target_rss_url = "https://aws.amazon.com/jp/about-aws/whats-new/recent/feed/"
+process_max_retries = 3
+api_max_retries     = 3
+slack_max_retries   = 3
+
+slack_timeout        = 10
+slack_retry_interval = 2
 
 # フィルタリング用のタグ設定
 target_tags = ["aws", "python", "terraform"]
