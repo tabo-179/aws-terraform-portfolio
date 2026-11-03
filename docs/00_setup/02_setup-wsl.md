@@ -1,6 +1,6 @@
 # 02. WSL2内部のセットアップ手順
 
-[Step 01: Windows (完了)] ➔ [**Step 02: WSL2 (今ここ)**] -> [Step 03: Docker]
+[Step 01: Windows (完了)](01_setup-windows.md) ➔ [**Step 02: WSL2 (今ここ)**] -> [Step 03: Docker](03_setup-docker.md)
 
 Windows側の準備ができたら、Ubuntu（Linux）の内部環境を最適化します。
 
@@ -65,4 +65,6 @@ code .
 VS Code起動後、右下に 「Reopen in Container」 と出たらクリックしてください。
 
 ---
+👉 [前のステップ：01_setup-windows.md へ戻る](01_setup-windows.md)
+
 👉 [次のステップ：03_setup-docker.md へ進む](03_setup-docker.md)
