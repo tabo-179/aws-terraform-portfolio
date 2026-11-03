@@ -6,7 +6,7 @@ from botocore.exceptions import ClientError
 
 import config
 import logger
-import utils
+import slack_message
 
 
 def lambda_test_ssm():
@@ -78,38 +78,47 @@ def lambda_handler(event, context):
     app_logger.info("Lambda handler 実行")
     app_logger.info(f"LAMBDA_ENVIRONMENT={app_settings['LAMBDA_ENVIRONMENT']}")
 
-    TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
-    template_path = TEMPLATE_DIR / "main_message.txt"
-    template = utils.load_template(template_path)
-    app_logger.info("【読み込んだテンプレート】")
-    app_logger.info(template)
-
-    values = {
-        "articles_count": "1",
-        "articles": "aaaaa",
-    }
-    result = utils.render_template(template, values)
-    app_logger.info("\n【置換結果】")
-    app_logger.info(result)
+    articles = [
+        {
+            "id": "111",
+            "title": "Pythonの便利な使い方",
+            "url": "https://qiita.com/example",
+            "created_at": "2026-11-02T10:00:00+09:00",
+            "summary": "Pythonの便利な使い方を紹介した記事です。",
+        },
+        {
+            "id": "222",
+            "title": "タイトル2",
+            "url": "example",
+            "created_at": "2026-11-03T10:00:00+09:00",
+            "summary": "要約2",
+        },
+    ]
+    message: str = slack_message.create_main_message(articles)
+    app_logger.info(message)
 
 
 if __name__ == "__main__":
     app_settings = config.load_config()
     app_logger = logger.setup_logger(app_settings)
-
     app_logger.info("ローカル実行を開始します...")
     app_logger.info(f"LAMBDA_ENVIRONMENT={app_settings['LAMBDA_ENVIRONMENT']}")
 
-    TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
-    template_path = TEMPLATE_DIR / "main_message.txt"
-    template = utils.load_template(template_path)
-    app_logger.debug("【読み込んだテンプレート】")
-    app_logger.debug(template)
-
-    values = {
-        "articles_count": "1",
-        "articles": "aaaaa",
-    }
-    result = utils.render_template(template, values)
-    app_logger.debug("\n【置換結果】")
-    app_logger.debug(result)
+    articles = [
+        {
+            "id": "111",
+            "title": "Pythonの便利な使い方",
+            "url": "https://qiita.com/example",
+            "created_at": "2026-11-02T10:00:00+09:00",
+            "summary": "Pythonの便利な使い方を紹介した記事です。",
+        },
+        {
+            "id": "222",
+            "title": "タイトル2",
+            "url": "example",
+            "created_at": "2026-11-03T10:00:00+09:00",
+            "summary": "要約2",
+        },
+    ]
+    message: str = slack_message.create_main_message(articles)
+    app_logger.info(message)
