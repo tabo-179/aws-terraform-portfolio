@@ -28,7 +28,7 @@ CONFIG_SCHEMA: dict[str, dict[str, Any]] = {
         "default": None,
         "source": "env",
     },
-    "DYNAMDB_TABLE_NAME": {
+    "DYNAMODB_TABLE_NAME": {
         "type": str,
         "required": True,
         "default": None,

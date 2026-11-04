@@ -2,7 +2,7 @@ AI_MODEL_ID: "test_model"
 
 SNS_TOPIC_ARN: "test_arn"
 
-DYNAMDB_TABLE_NAME: "articles" # 保存先のテーブル名（ローカルではTSVファイル名）
+DYNAMODB_TABLE_NAME: "articles" # 保存先のテーブル名（ローカルではTSVファイル名）
 
 LOG_LEVEL: "DEBUG" # ログ出力レベル下限（DEBUG, INFO, WARNING, ERROR, CRITICAL）
 
