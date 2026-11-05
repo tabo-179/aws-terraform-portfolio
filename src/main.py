@@ -5,6 +5,7 @@ import boto3
 from botocore.exceptions import ClientError
 
 import config
+import debug
 import logger
 import slack_message
 
@@ -104,21 +105,4 @@ if __name__ == "__main__":
     app_logger.info("ローカル実行を開始します...")
     app_logger.info(f"LAMBDA_ENVIRONMENT={app_settings['LAMBDA_ENVIRONMENT']}")
 
-    articles = [
-        {
-            "id": "111",
-            "title": "Pythonの便利な使い方",
-            "url": "https://qiita.com/example",
-            "created_at": "2026-11-02T10:00:00+09:00",
-            "summary": "Pythonの便利な使い方を紹介した記事です。",
-        },
-        {
-            "id": "222",
-            "title": "タイトル2",
-            "url": "example",
-            "created_at": "2026-11-03T10:00:00+09:00",
-            "summary": "要約2",
-        },
-    ]
-    message: str = slack_message.create_main_message(articles)
-    app_logger.info(message)
+    debug.lambda_test_local_tsv(app_settings, app_logger)

@@ -7,6 +7,8 @@ from pathlib import Path
 import boto3
 import requests
 
+import storage.tsv_client as tsv_client
+
 
 def lambda_test_ssm():
     # SSMの設定が正しく取れるかテスト
@@ -199,3 +201,29 @@ def lambda_handler(event, context):
             f"id={processed_article['id']}, title={processed_article['title']}, "
             f"url={processed_article['url']}, summary={processed_article['summary']}"
         )
+
+
+def lambda_test_local_tsv(app_settings, app_logger):
+    tsv_client.initialize_tsv(app_settings)
+
+    article_id = "12345"
+    article = {
+        "article_id": article_id,
+        "title": "TSV動作確認用の記事",
+        "url": "https://qiita.com/test/items/12345",
+        "created_at": "2026-11-05T10:00:00+09:00",
+        "summary": "TSVクライアントの動作確認です。",
+        "expires_at": "1793850000",
+    }
+
+    # 記事IDの存在確認
+    exists = tsv_client.exists_article(article_id, app_settings)
+    app_logger.info(f"記事の存在確認: {exists}")
+    if not exists:
+        # 記事の保存
+        tsv_client.save_article(article, app_settings)
+
+    # TSVファイルの読み込み
+    articles = tsv_client.read_tsv(app_settings)
+    app_logger.info("読み込んだ記事:")
+    app_logger.info(articles)
