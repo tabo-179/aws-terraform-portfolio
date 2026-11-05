@@ -62,6 +62,12 @@ variable "dynamodb_table_name" {
   description = "DynamoDBのテーブル名（環境変数用）"
 }
 
+variable "dynamodb_ttl_days" {
+  type        = number
+  default     = 30
+  description = "DynamoDBに保存するデータの有効期限（日数）"
+}
+
 variable "log_level" {
   type        = string
   description = "ログ出力レベル下限（DEBUG, INFO, WARNING, ERROR, CRITICAL、デフォルトではINFO）"

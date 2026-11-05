@@ -62,7 +62,8 @@ resource "aws_lambda_function" "this" {
       AI_MODEL_ID                = var.ai_model_id
       SUMMARY_ENABLED            = var.summary_enabled
       SNS_TOPIC_ARN              = var.sns_topic_arn
-      DYNAMODB_TABLE_NAME         = var.dynamodb_table_name
+      DYNAMODB_TABLE_NAME        = var.dynamodb_table_name
+      DYNAMODB_TTL_DAYS          = var.dynamodb_ttl_days
       LOG_LEVEL                  = var.log_level
       MAX_PAGES_TO_FETCH         = var.max_pages_to_fetch
       TAG_STR                    = var.tag_str
