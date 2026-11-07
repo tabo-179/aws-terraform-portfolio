@@ -31,8 +31,9 @@ resource "aws_iam_role_policy" "lambda_dynamodb" {
       {
         Effect = "Allow"
         Action = [
-          "dynamodb:PutItem",
-          "dynamodb:GetItem",
+          "dynamodb:DescribeTable", # テーブルの存在確認・情報取得
+          "dynamodb:PutItem", # データの保存
+          "dynamodb:GetItem", # データの取得・重複確認 
           "dynamodb:UpdateItem",
           "dynamodb:Query",
           "dynamodb:Scan"

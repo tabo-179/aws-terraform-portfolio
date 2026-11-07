@@ -564,7 +564,6 @@ def test_save_article_initializes_tsv_when_file_not_exists(
         tmp_path: pytestが提供する一時ディレクトリのパス。
         monkeypatch: テスト対象の変数を一時的に置き換えるfixture。
     """
-    # Arrange
     monkeypatch.setattr(
         tsv_client,
         "LOCAL_TSV_PATH",
@@ -580,7 +579,8 @@ def test_save_article_initializes_tsv_when_file_not_exists(
         "expires_at": "1793850000",
     }
 
-    tsv_client.save_article(article, app_settings)
+    save_result = tsv_client.save_article(article, app_settings)
+    assert save_result is True
 
     tsv_path = tmp_path / "articles.tsv"
     assert tsv_path.exists()
@@ -634,7 +634,8 @@ def test_save_article_appends_article_when_file_exists(
         writer.writeheader()
         writer.writerow(existing_article)
 
-    tsv_client.save_article(new_article, app_settings)
+    save_result = tsv_client.save_article(new_article, app_settings)
+    assert save_result is True
 
     result = tsv_client.read_tsv(app_settings)
     assert result == [existing_article, new_article]

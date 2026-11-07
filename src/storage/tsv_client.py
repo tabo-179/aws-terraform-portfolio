@@ -5,6 +5,7 @@ from pathlib import Path
 PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent.parent
 LOCAL_TSV_PATH: Path = PROJECT_ROOT / "{table_name}.tsv"
 
+# TODO: 定数が今後増えるようなら、定数用のファイルを別途置くことを検討する
 TSV_COLUMNS: list[str] = [
     "article_id",
     "title",
@@ -129,7 +130,7 @@ def write_tsv(article: dict[str, str], app_settings: dict) -> None:
         raise OSError(f"TSVファイルへの書き込みに失敗しました: {local_tsv_path}") from e
 
 
-def save_article(article: dict[str, str], app_settings: dict) -> None:
+def save_article(article: dict[str, str], app_settings: dict) -> bool:
     """
     TSVファイルを初期化し、記事データを保存する。
 
@@ -145,3 +146,4 @@ def save_article(article: dict[str, str], app_settings: dict) -> None:
     """
     initialize_tsv(app_settings)
     write_tsv(article, app_settings)
+    return True

@@ -4,6 +4,8 @@ SNS_TOPIC_ARN: "test_arn"
 
 DYNAMODB_TABLE_NAME: "articles" # 保存先のテーブル名（ローカルではTSVファイル名）
 
+DYNAMODB_TTL_DAYS: 30 # DynamoDBに保存するデータの有効期限（日数）
+
 LOG_LEVEL: "DEBUG" # ログ出力レベル下限（DEBUG, INFO, WARNING, ERROR, CRITICAL）
 
 MAX_PAGES_TO_FETCH: 1 # 記事の取得時に何ページ目まで見るか（API仕様でのper_pageの最大値は100）
