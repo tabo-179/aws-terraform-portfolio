@@ -167,7 +167,8 @@ def test_get_dynamodb_item_error(monkeypatch: pytest.MonkeyPatch) -> None:
         fake_initialize_dynamodb,
     )
 
-    # TODO: 実際のAWS SDKの例外に合わせるなら、将来的には ClientError を使ったテストにしたほうがいいかもしれない
+    # TODO: 実際のAWS SDKの例外に合わせるなら、
+    # 将来的には ClientError を使ったテストにしたほうがいいかもしれない
     with pytest.raises(
         Exception,
         match="DynamoDBの取得に失敗しました。",

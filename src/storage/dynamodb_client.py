@@ -59,7 +59,8 @@ def put_dynamodb_item(
 
     Returns:
         ・保存に成功した場合はTrue、既に重複記事がある場合はFalse。
-        ・ConditionalCheckFailedException（保存前の条件チェックでのエラー）が発生した場合はFalse（AWS SDK上は ClientError の一種）
+        ・ConditionalCheckFailedException（保存前の条件チェックでのエラー）が発生した場合はFalse
+        （AWS SDK上は ClientError の一種）
 
     Raises:
         botocore.exceptions.ClientError:
