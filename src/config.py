@@ -20,7 +20,7 @@ CONFIG_SCHEMA: dict[str, dict[str, Any]] = {
         "type": str,
         "required": True,  # Trueの場合、値が必須
         "default": None,
-        "source": "env",  # AWS: Lambda環境変数、local: config.yaml
+        "source": "env",  # AWS: Lambda環境変数から取得、local: config.yamlから取得
     },
     "SNS_TOPIC_ARN": {
         "type": str,
@@ -28,10 +28,16 @@ CONFIG_SCHEMA: dict[str, dict[str, Any]] = {
         "default": None,
         "source": "env",
     },
-    "DYNAMDB_TABLE_NAME": {
+    "DYNAMODB_TABLE_NAME": {
         "type": str,
         "required": True,
         "default": None,
+        "source": "env",
+    },
+    "DYNAMODB_TTL_DAYS": {
+        "type": int,
+        "required": False,
+        "default": 30,
         "source": "env",
     },
     "LOG_LEVEL": {
@@ -105,7 +111,7 @@ CONFIG_SCHEMA: dict[str, dict[str, Any]] = {
         "type": str,
         "required": True,
         "default": None,
-        "source": "ssm",  # AWS: SSM、local: .env
+        "source": "ssm",  # AWS: SSMから取得、local: .envから取得
         "parameter_env": "SSM_SLACK_WEBHOOK_URL_NAME",
     },
     "ERROR_MAIL_TO": {

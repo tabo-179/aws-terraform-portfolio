@@ -7,6 +7,10 @@ from pathlib import Path
 import boto3
 import requests
 
+import storage.article_processor as article_processor
+import storage.dynamodb_client as dynamodb_client
+import storage.tsv_client as tsv_client
+
 
 def lambda_test_ssm():
     # SSMの設定が正しく取れるかテスト
@@ -199,3 +203,87 @@ def lambda_handler(event, context):
             f"id={processed_article['id']}, title={processed_article['title']}, "
             f"url={processed_article['url']}, summary={processed_article['summary']}"
         )
+
+
+def show_app_settings(app_settings):
+    for key, value in app_settings.items():
+        print(f"{key}: {value}")
+
+
+def lambda_test_local_tsv(app_settings, app_logger):
+    tsv_client.initialize_tsv(app_settings)
+
+    article_id = "12345"
+    article = {
+        "article_id": article_id,
+        "title": "TSV動作確認用の記事",
+        "url": "https://qiita.com/test/items/12345",
+        "created_at": "2026-11-05T10:00:00+09:00",
+        "summary": "TSVクライアントの動作確認です。",
+        "expires_at": "1793850000",
+    }
+
+    # 記事IDの存在確認
+    exists = tsv_client.exists_article(article_id, app_settings)
+    app_logger.info(f"記事の存在確認: {exists}")
+    if not exists:
+        # 記事の保存
+        tsv_client.save_article(article, app_settings)
+
+    # TSVファイルの読み込み
+    articles = tsv_client.read_tsv(app_settings)
+    app_logger.info("読み込んだ記事:")
+    app_logger.info(articles)
+
+
+def lambda_test_local_articles(app_settings, app_logger):
+    articles = [
+        {
+            "article_id": "11111",
+            "title": "TSV動作確認用の記事",
+            "url": "https://qiita.com/test/items/12345",
+            "created_at": "2026-11-05T10:00:00+09:00",
+            "summary": "TSVクライアントの動作確認です。",
+        },
+    ]
+
+    exists_article = tsv_client.exists_article
+    save_article = tsv_client.save_article
+    saved_count = article_processor.process_articles(
+        articles,
+        exists_article=exists_article,
+        save_article=save_article,
+        app_settings=app_settings,
+        app_logger=app_logger,
+    )
+    app_logger.info(f"保存した件数：{saved_count}")
+
+
+def lambda_test_aws_articles(app_settings, app_logger):
+    articles = [
+        {
+            "article_id": "11111",
+            "title": "TSV動作確認用の記事",
+            "url": "https://qiita.com/test/items/12345",
+            "created_at": "2026-11-05T10:00:00+09:00",
+            "summary": "TSVクライアントの動作確認です。",
+        },
+        {
+            "article_id": "22222",
+            "title": "TSV動作確認用の記事2",
+            "url": "https://qiita.com/test/items/12345",
+            "created_at": "2026-11-05T10:00:00+09:00",
+            "summary": "TSVクライアントの動作確認です。2",
+        },
+    ]
+
+    exists_article = dynamodb_client.exists_article
+    save_article = dynamodb_client.save_article
+    saved_count = article_processor.process_articles(
+        articles,
+        exists_article=exists_article,
+        save_article=save_article,
+        app_settings=app_settings,
+        app_logger=app_logger,
+    )
+    app_logger.info(f"保存した件数：{saved_count}")

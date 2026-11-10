@@ -39,6 +39,12 @@ variable "log_retention_days" {
   default     = 7
 }
 
+variable "dynamodb_ttl_days" {
+  description = "DynamoDBに保存するデータの有効期限（日数）"
+  type        = number
+  default     = 30
+}
+
 variable "ai_model_id" {
   description = "Amazon Bedrockで使用するAIモデルのID"
   type        = string
