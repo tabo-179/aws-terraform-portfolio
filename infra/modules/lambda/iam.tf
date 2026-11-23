@@ -14,13 +14,23 @@ resource "aws_iam_role" "lambda_exec" {
   })
 }
 
+data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
+
+locals {
+  lambda_ssm_parameter_arns = [
+    "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter/${trimprefix(var.ssm_slack_webhook_url_name, "/")}",
+    "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter/${trimprefix(var.ssm_error_mail_to_name, "/")}",
+  ]
+}
+
 # --- 2. 基本的な実行権限（CloudWatch Logsへの出力） ---
 resource "aws_iam_role_policy_attachment" "lambda_basic" {
   role       = aws_iam_role.lambda_exec.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
-# --- 3. DynamoDBへのデータ操作権限（CRUD） ---
+# --- 3. DynamoDBへのデータ操作権限（実際に使う操作だけに絞る） ---
 resource "aws_iam_role_policy" "lambda_dynamodb" {
   name = "${var.function_name}-dynamodb-policy"
   role = aws_iam_role.lambda_exec.id
@@ -31,13 +41,13 @@ resource "aws_iam_role_policy" "lambda_dynamodb" {
       {
         Effect = "Allow"
         Action = [
+          "dynamodb:DescribeTable", # テーブルの存在確認・情報取得
           "dynamodb:PutItem",
           "dynamodb:GetItem",
-          "dynamodb:UpdateItem",
           "dynamodb:Query",
           "dynamodb:Scan"
         ]
-        # 特定のテーブルARNにのみ絞ることで、他への干渉を防ぐ
+        # 対象テーブルのARNにのみ限定する
         Resource = var.dynamodb_table_arn
       }
     ]
@@ -61,7 +71,8 @@ resource "aws_iam_role_policy" "lambda_sns" {
   })
 }
 
-# ---
+# BedrockはPoC段階で複数モデルを切り替える想定があるため、モデルARNの制約を緩くしている。
+# そのため、この権限は例外として * のまま維持する。
 resource "aws_iam_role_policy" "lambda_bedrock" {
   name = "${var.function_name}-bedrock-policy"
   role = aws_iam_role.lambda_exec.id
@@ -71,14 +82,14 @@ resource "aws_iam_role_policy" "lambda_bedrock" {
     Statement = [
       {
         Effect   = "Allow"
-        Action   = "bedrock:InvokeModel" # Claudeなどのモデルを呼び出す権限
-        Resource = "*"                   # モデルのARN（リージョンによって異なるため一旦全許可）
+        Action   = "bedrock:InvokeModel"
+        Resource = "*"
       }
     ]
   })
 }
 
-# --- SSMからパラメータを読み取る
+# --- SSMからパラメータを読み取る（対象パラメータだけに限定） ---
 resource "aws_iam_role_policy" "lambda_ssm" {
   name = "${var.function_name}-lambda-ssm-read-policy"
   role = aws_iam_role.lambda_exec.id
@@ -90,7 +101,7 @@ resource "aws_iam_role_policy" "lambda_ssm" {
       Action = [
         "ssm:GetParameter"
       ]
-      Resource = "*"
+      Resource = local.lambda_ssm_parameter_arns
     }]
   })
 }
