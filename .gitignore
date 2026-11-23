@@ -30,14 +30,20 @@ __pycache__/
 .venv/
 env/
 venv/
+# ローカル実行の場合の機密情報を記載するファイル
 .env
 .pytest_cache/
 .coverage
 htmlcov/
 infra/modules/lambda/dist/function.zip
 infra/modules/lambda/build/*
-# .env.example だけは例外として含める
+# .env.example だけは例外として含める（何を書くかのサンプルとして）
 !.env.example
+# ローカル実行の場合に出力されるファイルは除外
+*.log
+*.tsv
+
+
 
 # ==========================================
 # System / IDE / AWS (環境依存)

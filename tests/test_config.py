@@ -34,7 +34,7 @@ def test_load_config_with_local_config_success(monkeypatch: pytest.MonkeyPatch) 
         return_value={
             "AI_MODEL_ID": "test-model",
             "SNS_TOPIC_ARN": "test-topic",
-            "DYNAMDB_TABLE_NAME": "test-table",
+            "DYNAMODB_TABLE_NAME": "test-table",
             "ERROR_EMAIL_SUBJECT": "Error occurred",
             "SLACK_WEBHOOK_URL": "https://hooks.slack.com/services/test",
             "ERROR_MAIL_TO": "admin@example.com",
@@ -65,7 +65,7 @@ def test_load_config_with_local_config_success(monkeypatch: pytest.MonkeyPatch) 
     # 読み込み結果の確認
     assert result["AI_MODEL_ID"] == "test-model"
     assert result["SNS_TOPIC_ARN"] == "test-topic"
-    assert result["DYNAMDB_TABLE_NAME"] == "test-table"
+    assert result["DYNAMODB_TABLE_NAME"] == "test-table"
     assert result["ERROR_EMAIL_SUBJECT"] == "Error occurred"
     assert result["SLACK_WEBHOOK_URL"] == "https://hooks.slack.com/services/test"
     assert result["ERROR_MAIL_TO"] == "admin@example.com"
@@ -94,7 +94,7 @@ def test_load_config_with_aws_success(monkeypatch: pytest.MonkeyPatch) -> None:
             # 環境変数から取得する設定
             "AI_MODEL_ID": "test-model",
             "SNS_TOPIC_ARN": "test-topic",
-            "DYNAMDB_TABLE_NAME": "test-table",
+            "DYNAMODB_TABLE_NAME": "test-table",
             "ERROR_EMAIL_SUBJECT": "Error occurred",
             # SSMから取得する設定
             "SLACK_WEBHOOK_URL": "https://hooks.slack.com/services/test",
@@ -118,7 +118,7 @@ def test_load_config_with_aws_success(monkeypatch: pytest.MonkeyPatch) -> None:
     # 読み込み結果の確認
     assert result["AI_MODEL_ID"] == "test-model"
     assert result["SNS_TOPIC_ARN"] == "test-topic"
-    assert result["DYNAMDB_TABLE_NAME"] == "test-table"
+    assert result["DYNAMODB_TABLE_NAME"] == "test-table"
     assert result["ERROR_EMAIL_SUBJECT"] == "Error occurred"
     assert result["SLACK_WEBHOOK_URL"] == ("https://hooks.slack.com/services/test")
     assert result["ERROR_MAIL_TO"] == "admin@example.com"
@@ -144,7 +144,7 @@ def test_load_config_converts_config_value_types(
     monkeypatch.setenv("LAMBDA_ENVIRONMENT", "aws")
     monkeypatch.setenv("AI_MODEL_ID", "test-model")
     monkeypatch.setenv("SNS_TOPIC_ARN", "test-topic")
-    monkeypatch.setenv("DYNAMDB_TABLE_NAME", "test-table")
+    monkeypatch.setenv("DYNAMODB_TABLE_NAME", "test-table")
     monkeypatch.setenv("ERROR_EMAIL_SUBJECT", "Error occurred")
     monkeypatch.setenv("SSM_SLACK_WEBHOOK_URL_NAME", "slack-webhook")
     monkeypatch.setenv("SSM_ERROR_MAIL_TO_NAME", "error-mail-to")
@@ -167,7 +167,7 @@ def test_load_config_uses_default_values(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setenv("LAMBDA_ENVIRONMENT", "aws")
     monkeypatch.setenv("AI_MODEL_ID", "test-model")
     monkeypatch.setenv("SNS_TOPIC_ARN", "test-topic")
-    monkeypatch.setenv("DYNAMDB_TABLE_NAME", "test-table")
+    monkeypatch.setenv("DYNAMODB_TABLE_NAME", "test-table")
     monkeypatch.setenv("ERROR_EMAIL_SUBJECT", "Error occurred")
     monkeypatch.setenv("SSM_SLACK_WEBHOOK_URL_NAME", "slack-webhook")
     monkeypatch.setenv("SSM_ERROR_MAIL_TO_NAME", "error-mail-to")
@@ -245,7 +245,7 @@ def test_load_config_raises_when_ssm_parameter_cannot_be_retrieved(
     monkeypatch.setenv("LAMBDA_ENVIRONMENT", "aws")
     monkeypatch.setenv("AI_MODEL_ID", "test-model")
     monkeypatch.setenv("SNS_TOPIC_ARN", "test-topic")
-    monkeypatch.setenv("DYNAMDB_TABLE_NAME", "test-table")
+    monkeypatch.setenv("DYNAMODB_TABLE_NAME", "test-table")
     monkeypatch.setenv("ERROR_EMAIL_SUBJECT", "Error occurred")
     monkeypatch.setenv("SSM_SLACK_WEBHOOK_URL_NAME", "slack-webhook")
     monkeypatch.setenv("SSM_ERROR_MAIL_TO_NAME", "error-mail-to")
@@ -334,7 +334,7 @@ def test_load_config_from_local_files_reads_yaml_and_dotenv(
         """
 AI_MODEL_ID: test-model
 SNS_TOPIC_ARN: test-topic
-DYNAMDB_TABLE_NAME: test-table
+DYNAMODB_TABLE_NAME: test-table
 ERROR_EMAIL_SUBJECT: Error occurred
 MAX_ARTICLES_TO_POST: 10
 SUMMARY_ENABLED: true
@@ -359,7 +359,7 @@ ERROR_MAIL_TO=admin@example.com
     # source="env" の設定は config.yaml から取得する
     assert result["AI_MODEL_ID"] == "test-model"
     assert result["SNS_TOPIC_ARN"] == "test-topic"
-    assert result["DYNAMDB_TABLE_NAME"] == "test-table"
+    assert result["DYNAMODB_TABLE_NAME"] == "test-table"
     assert result["ERROR_EMAIL_SUBJECT"] == "Error occurred"
     assert result["MAX_ARTICLES_TO_POST"] == 10
     assert result["SUMMARY_ENABLED"] is True
@@ -379,7 +379,7 @@ def test_load_config_from_local_files_does_not_call_ssm(
         """
 AI_MODEL_ID: test-model
 SNS_TOPIC_ARN: test-topic
-DYNAMDB_TABLE_NAME: test-table
+DYNAMODB_TABLE_NAME: test-table
 ERROR_EMAIL_SUBJECT: Error occurred
 """,
         encoding="utf-8",

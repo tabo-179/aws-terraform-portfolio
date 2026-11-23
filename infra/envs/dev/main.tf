@@ -71,6 +71,7 @@ module "lambda" {
   dynamodb_table_name = module.dynamodb.table_name
 
   # 個別定義の環境変数を追加
+  dynamodb_ttl_days    = var.dynamodb_ttl_days
   log_level            = var.log_level
   max_pages_to_fetch   = var.max_pages_to_fetch
   tag_str              = var.tag_str

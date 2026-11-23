@@ -27,6 +27,8 @@ schedule_expression = "cron(0 23 * * ? *)" # 現状では固定値でセット�
 lambda_memory_size = 128
 # コスト削減のため、ログは1週間で自動削除
 log_retention_days = 7
+# DynamoDBに保存するデータの有効期限（日数）
+dynamodb_ttl_days = 30
 # 使用するBedrockのモデルIDを指定
 ai_model_id = "apac.amazon.nova-micro-v1:0" # APAC Nova Micro
 
