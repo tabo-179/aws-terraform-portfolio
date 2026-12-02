@@ -7,6 +7,7 @@ from pathlib import Path
 import boto3
 import requests
 
+import qiita_client
 import storage.article_processor as article_processor
 import storage.dynamodb_client as dynamodb_client
 import storage.tsv_client as tsv_client
@@ -287,3 +288,15 @@ def lambda_test_aws_articles(app_settings, app_logger):
         app_logger=app_logger,
     )
     app_logger.info(f"保存した件数：{saved_count}")
+
+
+def lambda_test_aws_api(app_settings, app_logger):
+    articles = qiita_client.fetch_articles(app_settings)
+    app_logger.info(f"取得した記事数: {len(articles)}件")
+    for article in articles[:3]:
+        app_logger.debug(f"記事ID: {article['article_id']}")
+        app_logger.debug(f"タイトル: {article['title']}")
+        app_logger.debug(f"URL: {article['url']}")
+        app_logger.debug(f"投稿日: {article['created_at']}")
+        app_logger.debug(f"本文: {article['summary']}")
+        app_logger.debug("---")
