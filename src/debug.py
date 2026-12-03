@@ -7,6 +7,7 @@ from pathlib import Path
 import boto3
 import requests
 
+import bedrock_client
 import qiita_client
 import storage.article_processor as article_processor
 import storage.dynamodb_client as dynamodb_client
@@ -300,3 +301,51 @@ def lambda_test_aws_api(app_settings, app_logger):
         app_logger.debug(f"投稿日: {article['created_at']}")
         app_logger.debug(f"本文: {article['summary']}")
         app_logger.debug("---")
+
+
+def lambda_test_aws_bedrock(app_settings, app_logger):
+    prompt = """
+    以下の記事を、重要な技術的ポイントを残しながら3行で要約してください。
+
+    【記事タイトル】
+    Pythonの非同期処理入門：asyncioを使った効率的なプログラム開発
+
+    【記事本文】
+    Pythonでは、asyncioモジュールを利用することで非同期処理を実装できます。
+    非同期処理は、時間のかかるI/O処理を実行している間に、ほかの処理を進められる仕組みです。
+
+    通常の同期処理では、関数の実行が完了するまで次の処理に進みません。
+    例えば、Web APIへのリクエストやファイルの読み込みなど、待ち時間が発生する処理が複数ある場合、
+    それぞれの処理が順番に実行されるため、全体の処理時間が長くなることがあります。
+
+    asyncioでは、asyncとawaitを使用して非同期関数を定義します。
+    async defで定義した関数はコルーチンとなり、awaitを使用することで、
+    非同期処理の完了を待ちながら、イベントループに制御を戻すことができます。
+
+    以下は、asyncioを使用した簡単なサンプルです。
+
+    import asyncio
+
+    async def fetch_data():
+        print("データ取得開始")
+        await asyncio.sleep(2)
+        print("データ取得完了")
+        return "取得したデータ"
+
+    async def main():
+        result = await fetch_data()
+        print(result)
+
+    asyncio.run(main())
+
+    複数の非同期処理を並行して実行する場合は、asyncio.gather()を利用できます。
+    これにより、複数のAPIリクエストなどを効率的に実行できます。
+
+    ただし、asyncioは主にI/Oバウンド処理に適しており、
+    CPU負荷の高い処理を単純に高速化するものではありません。
+    処理内容に応じて、マルチプロセスなどの手法と使い分けることが重要です。
+    """
+
+    summary = bedrock_client.invoke_bedrock(prompt, app_settings)
+    app_logger.info("Bedrockの生成結果")
+    app_logger.info(summary)
