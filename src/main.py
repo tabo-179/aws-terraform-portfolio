@@ -78,7 +78,7 @@ def lambda_handler(event, context):
     app_logger.info("Lambda handler 実行")
     app_logger.info(f"LAMBDA_ENVIRONMENT={app_settings['LAMBDA_ENVIRONMENT']}")
 
-    debug.lambda_test_aws_bedrock(app_settings, app_logger)
+    debug.lambda_test_local_aws_slack(app_settings, app_logger)
 
 
 if __name__ == "__main__":
@@ -89,4 +89,4 @@ if __name__ == "__main__":
 
     # debug.show_app_settings(app_settings)
 
-    debug.lambda_test_aws_api(app_settings, app_logger)
+    debug.lambda_test_local_aws_slack(app_settings, app_logger)

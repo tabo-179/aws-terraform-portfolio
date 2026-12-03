@@ -9,6 +9,7 @@ import requests
 
 import bedrock_client
 import qiita_client
+import slack_notifier
 import storage.article_processor as article_processor
 import storage.dynamodb_client as dynamodb_client
 import storage.tsv_client as tsv_client
@@ -349,3 +350,17 @@ def lambda_test_aws_bedrock(app_settings, app_logger):
     summary = bedrock_client.invoke_bedrock(prompt, app_settings)
     app_logger.info("Bedrockの生成結果")
     app_logger.info(summary)
+
+
+def lambda_test_local_aws_slack(app_settings, app_logger):
+    message = "Slack投稿の動作確認です。（ローカルとAWS兼用）"
+
+    result = slack_notifier.send_slack_notification(
+        message,
+        app_settings,
+        app_logger,
+    )
+    if result:
+        app_logger.info("Slack通知に成功しました。")
+    else:
+        app_logger.info("Slack通知に失敗しました。")
