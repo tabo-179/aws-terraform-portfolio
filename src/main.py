@@ -6,6 +6,7 @@ from botocore.exceptions import ClientError
 
 import config
 import debug
+import demo
 import logger
 
 
@@ -78,7 +79,8 @@ def lambda_handler(event, context):
     app_logger.info("Lambda handler 実行")
     app_logger.info(f"LAMBDA_ENVIRONMENT={app_settings['LAMBDA_ENVIRONMENT']}")
 
-    debug.lambda_test_local_aws_slack(app_settings, app_logger)
+    # debug.lambda_test_local_aws_slack(app_settings, app_logger)
+    demo.aws_demo(app_settings, app_logger)
 
 
 if __name__ == "__main__":
@@ -87,6 +89,6 @@ if __name__ == "__main__":
     app_logger.info("ローカル実行を開始します...")
     app_logger.info(f"LAMBDA_ENVIRONMENT={app_settings['LAMBDA_ENVIRONMENT']}")
 
-    # debug.show_app_settings(app_settings)
-
-    debug.lambda_test_local_aws_slack(app_settings, app_logger)
+    debug.show_app_settings(app_settings)
+    # debug.lambda_test_local_aws_slack(app_settings, app_logger)
+    demo.local_demo(app_settings, app_logger)
