@@ -250,16 +250,16 @@ def lambda_test_local_articles(app_settings, app_logger):
         },
     ]
 
-    exists_article = tsv_client.exists_article
-    save_article = tsv_client.save_article
-    saved_count = article_processor.process_articles(
+    exists_article_method = tsv_client.exists_article
+    save_article_method = tsv_client.save_article
+    saved_articles = article_processor.process_articles(
         articles,
-        exists_article=exists_article,
-        save_article=save_article,
+        exists_article=exists_article_method,
+        save_article=save_article_method,
         app_settings=app_settings,
         app_logger=app_logger,
     )
-    app_logger.info(f"保存した件数：{saved_count}")
+    app_logger.info(f"保存した件数：{len(saved_articles)}")
 
 
 def lambda_test_aws_articles(app_settings, app_logger):
@@ -280,16 +280,16 @@ def lambda_test_aws_articles(app_settings, app_logger):
         },
     ]
 
-    exists_article = dynamodb_client.exists_article
-    save_article = dynamodb_client.save_article
-    saved_count = article_processor.process_articles(
+    exists_article_method = dynamodb_client.exists_article
+    save_article_method = dynamodb_client.save_article
+    saved_articles = article_processor.process_articles(
         articles,
-        exists_article=exists_article,
-        save_article=save_article,
+        exists_article=exists_article_method,
+        save_article=save_article_method,
         app_settings=app_settings,
         app_logger=app_logger,
     )
-    app_logger.info(f"保存した件数：{saved_count}")
+    app_logger.info(f"保存した件数：{len(saved_articles)}")
 
 
 def lambda_test_aws_api(app_settings, app_logger):

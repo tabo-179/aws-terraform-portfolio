@@ -56,7 +56,7 @@ def process_articles(
     save_article: Callable[[dict[str, str], dict], bool],
     app_settings: dict,
     app_logger: logging.Logger,
-) -> int:
+) -> list[dict[str, str]]:
     """
     記事の重複確認、検証、要約、TTL計算、保存を行う。
 
@@ -68,7 +68,8 @@ def process_articles(
         app_logger: アプリケーションで使用するロガー。
 
     Returns:
-        int: 保存に成功した記事数。
+        list[dict[str, str]]:
+            保存に成功した記事一覧。
 
     Raises:
         KeyError:
@@ -76,15 +77,16 @@ def process_articles(
         ValueError:
             設定値を整数に変換できない場合。
         Exception:
-            記事の重複確認、要約生成 などで例外が発生した場合。
+            記事の重複確認、要約生成などで例外が発生した場合。
             ただし、記事の保存処理で発生した例外は捕捉してログに記録し、
             次の記事の処理を継続する。
     """
-    saved_count: int = 0
+    saved_articles: list[dict[str, str]] = []
+
     max_articles_to_post: int = int(app_settings["MAX_ARTICLES_TO_POST"])
 
     for article in articles:
-        if saved_count >= max_articles_to_post:
+        if len(saved_articles) >= max_articles_to_post:
             app_logger.debug(
                 f"指定の保存件数（{max_articles_to_post}）に達したため、記事の処理を終了します。"
             )
@@ -96,27 +98,37 @@ def process_articles(
             )
             continue
 
-        if exists_article(article["article_id"], app_settings):
-            app_logger.debug(
-                f"既に保存済みの記事です、この記事はスキップします。：article_id={article['article_id']}"
-            )
+        article_id: str = article["article_id"]
+        # 保存済みの記事はスキップ
+        if exists_article(article_id, app_settings):
+            app_logger.debug(f"既に保存済みの記事のためスキップします。：article_id={article_id}")
             continue
 
+        # TODO: これで合整合性とれてるか見直し
         # 要約失敗のケースは要約メソッド内部で処理する
-        article["summary"] = summarizer.summarize_article(article)
+        article["summary"] = summarizer.summarize_article(
+            article,
+            app_settings,
+            app_logger,
+        )
 
+        # TTLを設定
         article["expires_at"] = str(calculate_ttl(days=int(app_settings["DYNAMODB_TTL_DAYS"])))
 
-        isSaved = False
+        # 記事を保存
+        is_saved: bool = False
         try:
-            isSaved = save_article(article, app_settings)
+            is_saved = save_article(article, app_settings)
         except Exception:
-            app_logger.exception(f"記事の保存に失敗しました。article_id={article['article_id']}")
+            app_logger.exception(f"記事の保存に失敗しました。article_id={article_id}")
             continue
 
-        if isSaved:
-            saved_count += 1
+        # 保存成功した記事だけを通知対象に追加
+        if is_saved:
+            saved_articles.append(article.copy())
         else:
-            app_logger.debug(f"記事の保存をスキップしました。article_id={article['article_id']}")
+            app_logger.debug(
+                f"記事の保存に失敗したため、通知には含めません。article_id={article_id}"
+            )
 
-    return saved_count
+    return saved_articles

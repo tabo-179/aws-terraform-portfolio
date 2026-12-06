@@ -9,6 +9,9 @@ TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
 ITEM_MESSAGE_TEMPLATE_PATH = TEMPLATE_DIR / "item_message.txt"
 MAIN_MESSAGE_TEMPLATE_PATH = TEMPLATE_DIR / "main_message.txt"
 
+# 新着記事がない場合のメッセージ
+NO_ARTICLES_MESSAGE = "今回の新着記事はありませんでした。"
+
 
 def create_item_message(
     article: dict[str, str],
@@ -63,20 +66,24 @@ def create_main_message(articles: list[dict[str, str]]) -> str:
     """
     articles_count: int = len(articles)
 
-    item_messages: list[str] = [
-        create_item_message(
-            article,
-            index=index,
-            articles_count=articles_count,
-        )
-        for index, article in enumerate(articles, start=1)  # indexは1始まり
-    ]
+    if articles_count == 0:
+        articles_message: str = NO_ARTICLES_MESSAGE
+    else:
+        item_messages: list[str] = [
+            create_item_message(
+                article,
+                index=index,
+                articles_count=articles_count,
+            )
+            for index, article in enumerate(articles, start=1)  # indexは1始まり
+        ]
+        articles_message = "\n".join(item_messages)
 
     template: str = utils.load_template(MAIN_MESSAGE_TEMPLATE_PATH)
 
     values: dict[str, str] = {
         "articles_count": str(articles_count),
-        "articles": "\n".join(item_messages),
+        "articles": articles_message,
     }
 
     return utils.render_template(template, values)

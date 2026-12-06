@@ -134,6 +134,7 @@ def test_process_articles_saves_valid_article(
     articles: list[dict[str, str]] = [article]
 
     saved_articles: list[dict[str, str]] = []
+    app_logger: logging.Logger = logging.getLogger(__name__)
 
     def dummy_exists_article(
         article_id: str,
@@ -152,6 +153,8 @@ def test_process_articles_saves_valid_article(
 
     def dummy_summarize_article(
         article: dict[str, str],
+        app_settings: dict,
+        app_logger: logging.Logger,
     ) -> str:
         """固定の要約結果を返す。"""
         return "要約結果"
@@ -166,9 +169,9 @@ def test_process_articles_saves_valid_article(
         "DYNAMODB_TTL_DAYS": 30,
         "MAX_ARTICLES_TO_POST": 3,
     }
-    app_logger: logging.Logger = logging.getLogger(__name__)
 
-    result: int = article_processor.process_articles(
+    result_articles: list[dict[str, str]]
+    result_articles = article_processor.process_articles(
         articles,
         dummy_exists_article,
         dummy_save_article,
@@ -176,27 +179,27 @@ def test_process_articles_saves_valid_article(
         app_logger,
     )
 
-    assert result == 1
-    assert len(saved_articles) == 1
-    assert saved_articles[0]["article_id"] == "12345"
-    assert saved_articles[0]["summary"] == "要約結果"
-    assert "expires_at" in saved_articles[0]
-    assert saved_articles[0]["expires_at"].isdigit()
+    assert len(result_articles) == 1
+    assert result_articles[0]["article_id"] == "12345"
+    assert result_articles[0]["summary"] == "要約結果"
+    assert "expires_at" in result_articles[0]
+    assert result_articles[0]["expires_at"].isdigit()
 
 
 def test_process_articles_skips_existing_article(
     monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """既に保存済みの記事はスキップされることを確認する。"""
+    """既に保存済みの記事はスキップ（要約も保存もせず、通知対象からも除外）する。"""
     article: dict[str, str] = {
         "article_id": "12345",
         "title": "Pythonのテスト記事",
         "url": "https://qiita.com/example/items/12345",
         "created_at": "2026-11-05T10:00:00+09:00",
+        "summary": "元の記事本文",
     }
     articles: list[dict[str, str]] = [article]
-
-    saved_articles: list[dict[str, str]] = []
+    app_logger: logging.Logger = logging.getLogger(__name__)
 
     def dummy_exists_article(
         article_id: str,
@@ -209,15 +212,14 @@ def test_process_articles_skips_existing_article(
         article: dict[str, str],
         app_settings: dict,
     ) -> bool:
-        """保存対象の記事を記録し、保存成功を返す。"""
-        saved_articles.append(article)
-        return True
+        pytest.fail("保存済みの記事は保存処理を呼び出してはいけません。")
 
     def dummy_summarize_article(
         article: dict[str, str],
+        app_settings: dict,
+        app_logger: logging.Logger,
     ) -> str:
-        """要約対象の記事を記録する。"""
-        return "要約結果"
+        pytest.fail("保存済みの記事は要約処理を呼び出してはいけません。")
 
     monkeypatch.setattr(
         article_processor.summarizer,
@@ -230,18 +232,20 @@ def test_process_articles_skips_existing_article(
         "MAX_ARTICLES_TO_POST": 3,
     }
 
-    app_logger: logging.Logger = logging.getLogger(__name__)
+    # caplog（pytest標準）：テスト中にログを取得し、指定のログレベル以上のログを記録するための仕組み
+    with caplog.at_level(logging.DEBUG):
+        result_articles: list[dict[str, str]]
+        result_articles = article_processor.process_articles(
+            articles,
+            dummy_exists_article,
+            dummy_save_article,
+            app_settings,
+            app_logger,
+        )
 
-    result: int = article_processor.process_articles(
-        articles,
-        dummy_exists_article,
-        dummy_save_article,
-        app_settings,
-        app_logger,
-    )
-
-    assert result == 0
-    assert len(saved_articles) == 0
+    assert len(result_articles) == 0
+    assert result_articles == []
+    assert "既に保存済みの記事" in caplog.text
 
 
 def test_process_articles_skips_invalid_article() -> None:
@@ -252,16 +256,13 @@ def test_process_articles_skips_invalid_article() -> None:
         "created_at": "2026-11-05T10:00:00+09:00",
     }
     articles: list[dict[str, str]] = [article]
-    saved_articles: list[dict[str, str]] = []
 
     def dummy_exists_article(article_id: str, app_settings: dict) -> bool:
         """記事が存在しないことを返す。"""
         return False
 
     def dummy_save_article(article: dict[str, str], app_settings: dict) -> bool:
-        """保存対象の記事を記録し、保存成功を返す。"""
-        saved_articles.append(article)
-        return True
+        pytest.fail("不正な記事は保存処理を呼び出してはいけません。")
 
     app_settings: dict = {
         "DYNAMODB_TTL_DAYS": 30,
@@ -269,7 +270,8 @@ def test_process_articles_skips_invalid_article() -> None:
     }
     app_logger: logging.Logger = logging.getLogger(__name__)
 
-    result: int = article_processor.process_articles(
+    result_articles: list[dict[str, str]]
+    result_articles = article_processor.process_articles(
         articles,
         dummy_exists_article,
         dummy_save_article,
@@ -277,8 +279,8 @@ def test_process_articles_skips_invalid_article() -> None:
         app_logger,
     )
 
-    assert result == 0
-    assert len(saved_articles) == 0
+    assert len(result_articles) == 0
+    assert result_articles == []
 
 
 def test_process_articles_continues_when_article_is_invalid(
@@ -296,11 +298,11 @@ def test_process_articles_continues_when_article_is_invalid(
         "url": "https://qiita.com/example/items/12345",
         "created_at": "2026-11-05T10:00:00+09:00",
     }
-    articles: list[dict[str, str]] = [
-        invalid_article,
-        valid_article,
-    ]
+    articles: list[dict[str, str]] = [invalid_article, valid_article]
+
     saved_articles: list[dict[str, str]] = []
+
+    app_logger: logging.Logger = logging.getLogger(__name__)
 
     def dummy_exists_article(article_id: str, app_settings: dict) -> bool:
         """記事が存在しないことを返す。"""
@@ -308,10 +310,14 @@ def test_process_articles_continues_when_article_is_invalid(
 
     def dummy_save_article(article: dict[str, str], app_settings: dict) -> bool:
         """保存対象の記事を記録し、保存成功を返す。"""
-        saved_articles.append(article)
+        saved_articles.append(article.copy())
         return True
 
-    def dummy_summarize_article(article: dict[str, str]) -> str:
+    def dummy_summarize_article(
+        article: dict[str, str],
+        app_settings: dict,
+        app_logger: logging.Logger,
+    ) -> str:
         """固定の要約結果を返す。"""
         return "要約結果"
 
@@ -325,9 +331,9 @@ def test_process_articles_continues_when_article_is_invalid(
         "DYNAMODB_TTL_DAYS": 30,
         "MAX_ARTICLES_TO_POST": 3,
     }
-    app_logger: logging.Logger = logging.getLogger(__name__)
 
-    result: int = article_processor.process_articles(
+    result_articles: list[dict[str, str]]
+    result_articles = article_processor.process_articles(
         articles,
         dummy_exists_article,
         dummy_save_article,
@@ -335,10 +341,9 @@ def test_process_articles_continues_when_article_is_invalid(
         app_logger,
     )
 
-    assert result == 1
-    assert len(saved_articles) == 1
-    assert saved_articles[0]["article_id"] == "12345"
-    assert saved_articles[0]["summary"] == "要約結果"
+    assert len(result_articles) == 1
+    assert result_articles[0]["article_id"] == "12345"
+    assert result_articles[0]["summary"] == "要約結果"
 
 
 def test_process_articles_continues_when_summarization_fails(
@@ -359,15 +364,18 @@ def test_process_articles_continues_when_summarization_fails(
             "created_at": "2026-11-05T10:00:00+09:00",
         },
     ]
-    saved_articles: list[dict[str, str]] = []
+    summarization_error = summarizer.MSG_SUMMARY_GENERATION_FAILED.format(article_id="11111")
+    app_logger: logging.Logger = logging.getLogger(__name__)
 
     def dummy_exists_article(article_id: str, app_settings: dict) -> bool:
         """記事が存在しないことを返す。"""
         return False
 
-    summarization_error = summarizer.MSG_SUMMARY_GENERATION_FAILED.format(article_id="11111")
-
-    def dummy_summarize_article(article: dict[str, str]) -> str:
+    def dummy_summarize_article(
+        article: dict[str, str],
+        app_settings: dict,
+        app_logger: logging.Logger,
+    ) -> str:
         """1件目の要約では失敗、2件目は要約に成功した"""
         if article["article_id"] == "11111":
             return summarization_error
@@ -382,16 +390,15 @@ def test_process_articles_continues_when_summarization_fails(
 
     def dummy_save_article(article: dict[str, str], app_settings: dict) -> bool:
         """保存対象の記事を記録し、保存成功を返す。"""
-        saved_articles.append(article.copy())
         return True
 
     app_settings: dict = {
         "DYNAMODB_TTL_DAYS": 30,
         "MAX_ARTICLES_TO_POST": 3,
     }
-    app_logger: logging.Logger = logging.getLogger(__name__)
 
-    result: int = article_processor.process_articles(
+    result_articles: list[dict[str, str]]
+    result_articles = article_processor.process_articles(
         articles,
         dummy_exists_article,
         dummy_save_article,
@@ -399,10 +406,9 @@ def test_process_articles_continues_when_summarization_fails(
         app_logger,
     )
 
-    assert result == 2
-    assert len(saved_articles) == 2
-    assert saved_articles[0]["summary"] == summarization_error
-    assert saved_articles[1]["summary"] == "要約結果"
+    assert len(result_articles) == 2
+    assert result_articles[0]["summary"] == summarization_error
+    assert result_articles[1]["summary"] == "要約結果"
 
 
 def test_process_articles_continues_when_saving_fails(
@@ -424,6 +430,7 @@ def test_process_articles_continues_when_saving_fails(
         },
     ]
     saved_articles: list[dict[str, str]] = []
+    app_logger: logging.Logger = logging.getLogger(__name__)
 
     def dummy_exists_article(article_id: str, app_settings: dict) -> bool:
         """記事が存在しないことを返す。"""
@@ -437,7 +444,11 @@ def test_process_articles_continues_when_saving_fails(
         saved_articles.append(article.copy())
         return True
 
-    def dummy_summarize_article(article: dict[str, str]) -> str:
+    def dummy_summarize_article(
+        article: dict[str, str],
+        app_settings: dict,
+        app_logger: logging.Logger,
+    ) -> str:
         """固定の要約結果を返す。"""
         return "要約結果"
 
@@ -451,9 +462,9 @@ def test_process_articles_continues_when_saving_fails(
         "DYNAMODB_TTL_DAYS": 30,
         "MAX_ARTICLES_TO_POST": 3,
     }
-    app_logger: logging.Logger = logging.getLogger(__name__)
 
-    result: int = article_processor.process_articles(
+    result_articles: list[dict[str, str]]
+    result_articles = article_processor.process_articles(
         articles,
         dummy_exists_article,
         dummy_save_article,
@@ -461,10 +472,9 @@ def test_process_articles_continues_when_saving_fails(
         app_logger,
     )
 
-    assert result == 1
-    assert len(saved_articles) == 1
-    assert saved_articles[0]["article_id"] == "67890"
-    assert saved_articles[0]["summary"] == "要約結果"
+    assert len(result_articles) == 1
+    assert result_articles[0]["article_id"] == "67890"
+    assert result_articles[0]["summary"] == "要約結果"
 
 
 def test_process_articles_calculates_ttl(
@@ -482,6 +492,7 @@ def test_process_articles_calculates_ttl(
     }
     articles: list[dict[str, str]] = [article]
     saved_articles: list[dict[str, str]] = []
+    app_logger: logging.Logger = logging.getLogger(__name__)
 
     def dummy_exists_article(article_id: str, app_settings: dict) -> bool:
         """記事が存在しないことを返す。"""
@@ -492,7 +503,11 @@ def test_process_articles_calculates_ttl(
         saved_articles.append(article.copy())
         return True
 
-    def dummy_summarize_article(article: dict[str, str]) -> str:
+    def dummy_summarize_article(
+        article: dict[str, str],
+        app_settings: dict,
+        app_logger: logging.Logger,
+    ) -> str:
         """固定の要約結果を返す。"""
         return "要約結果"
 
@@ -506,12 +521,12 @@ def test_process_articles_calculates_ttl(
         "DYNAMODB_TTL_DAYS": days,
         "MAX_ARTICLES_TO_POST": 3,
     }
-    app_logger: logging.Logger = logging.getLogger(__name__)
 
     with patch("src.storage.article_processor.datetime") as mock_datetime:
         mock_datetime.now.return_value = base_time
 
-        result: int = article_processor.process_articles(
+        result_articles: list[dict[str, str]]
+        result_articles = article_processor.process_articles(
             articles,
             dummy_exists_article,
             dummy_save_article,
@@ -521,9 +536,8 @@ def test_process_articles_calculates_ttl(
 
     expected_ttl: int = int((base_time + timedelta(days=days)).timestamp())
 
-    assert result == 1
-    assert len(saved_articles) == 1
-    assert saved_articles[0]["expires_at"] == str(expected_ttl)
+    assert len(result_articles) == 1
+    assert result_articles[0]["expires_at"] == str(expected_ttl)
 
 
 def test_process_articles_stops_at_requested_article_count(
@@ -548,6 +562,7 @@ def test_process_articles_stops_at_requested_article_count(
         },
     ]
     saved_articles: list[dict[str, str]] = []
+    app_logger: logging.Logger = logging.getLogger(__name__)
 
     def dummy_exists_article(article_id: str, app_settings: dict) -> bool:
         """記事が存在しないことを返す。"""
@@ -558,7 +573,11 @@ def test_process_articles_stops_at_requested_article_count(
         saved_articles.append(article.copy())
         return True
 
-    def dummy_summarize_article(article: dict[str, str]) -> str:
+    def dummy_summarize_article(
+        article: dict[str, str],
+        app_settings: dict,
+        app_logger: logging.Logger,
+    ) -> str:
         """固定の要約結果を返す。"""
         return "要約結果"
 
@@ -572,9 +591,9 @@ def test_process_articles_stops_at_requested_article_count(
         "DYNAMODB_TTL_DAYS": 30,
         "MAX_ARTICLES_TO_POST": 2,
     }
-    app_logger: logging.Logger = logging.getLogger(__name__)
 
-    result: int = article_processor.process_articles(
+    result_articles: list[dict[str, str]]
+    result_articles = article_processor.process_articles(
         articles,
         dummy_exists_article,
         dummy_save_article,
@@ -582,14 +601,17 @@ def test_process_articles_stops_at_requested_article_count(
         app_logger,
     )
 
-    assert result == 2
-    assert len(saved_articles) == 2
+    assert len(result_articles) == 2
+    assert [article["article_id"] for article in result_articles] == [
+        "12345",
+        "67890",
+    ]
 
 
 def test_process_articles_returns_saved_article_count(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """保存に成功した記事数を返すことを確認する。"""
+    """保存に成功した記事数と記事一覧を返すことを確認する。"""
     articles: list[dict[str, str]] = [
         {
             "article_id": "11111",
@@ -608,6 +630,7 @@ def test_process_articles_returns_saved_article_count(
         },
     ]
     saved_articles: list[dict[str, str]] = []
+    app_logger: logging.Logger = logging.getLogger(__name__)
 
     def dummy_exists_article(article_id: str, app_settings: dict) -> bool:
         """記事が存在しないことを返す。"""
@@ -621,7 +644,11 @@ def test_process_articles_returns_saved_article_count(
         saved_articles.append(article.copy())
         return True
 
-    def dummy_summarize_article(article: dict[str, str]) -> str:
+    def dummy_summarize_article(
+        article: dict[str, str],
+        app_settings: dict,
+        app_logger: logging.Logger,
+    ) -> str:
         """固定の要約結果を返す。"""
         return "要約結果"
 
@@ -635,9 +662,9 @@ def test_process_articles_returns_saved_article_count(
         "DYNAMODB_TTL_DAYS": 30,
         "MAX_ARTICLES_TO_POST": 10,
     }
-    app_logger: logging.Logger = logging.getLogger(__name__)
 
-    result: int = article_processor.process_articles(
+    result_articles: list[dict[str, str]]
+    result_articles = article_processor.process_articles(
         articles,
         dummy_exists_article,
         dummy_save_article,
@@ -645,5 +672,73 @@ def test_process_articles_returns_saved_article_count(
         app_logger,
     )
 
-    assert result == 2
-    assert len(saved_articles) == 2
+    assert len(result_articles) == 2
+    assert [article["article_id"] for article in result_articles] == [
+        "11111",
+        "22222",
+    ]
+
+
+def test_process_articles_returns_only_saved_articles(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """保存済み・不正・保存失敗の記事を除き、保存成功記事だけを返す。"""
+    articles: list[dict[str, str]] = [
+        {
+            "article_id": "11111",
+            "title": "保存済みの記事",
+            "summary": "元の記事本文",
+        },
+        {
+            "title": "不正な記事",
+        },
+        {
+            "article_id": "22222",
+            "title": "保存に失敗する記事",
+        },
+        {
+            "article_id": "33333",
+            "title": "保存に成功する記事",
+        },
+    ]
+
+    app_logger: logging.Logger = logging.getLogger(__name__)
+
+    def dummy_exists_article(article_id: str, app_settings: dict) -> bool:
+        return article_id == "11111"
+
+    def dummy_save_article(article: dict[str, str], app_settings: dict) -> bool:
+        if article["article_id"] == "22222":
+            raise ValueError("保存に失敗しました。")
+        return True
+
+    def dummy_summarize_article(
+        article: dict[str, str],
+        app_settings: dict,
+        app_logger: logging.Logger,
+    ) -> str:
+        return "要約結果"
+
+    monkeypatch.setattr(
+        article_processor.summarizer,
+        "summarize_article",
+        dummy_summarize_article,
+    )
+
+    app_settings: dict = {
+        "DYNAMODB_TTL_DAYS": 30,
+        "MAX_ARTICLES_TO_POST": 10,
+    }
+
+    result_articles: list[dict[str, str]]
+    result_articles = article_processor.process_articles(
+        articles,
+        dummy_exists_article,
+        dummy_save_article,
+        app_settings,
+        app_logger,
+    )
+
+    assert len(result_articles) == 1
+    assert result_articles[0]["article_id"] == "33333"
+    assert result_articles[0]["summary"] == "要約結果"

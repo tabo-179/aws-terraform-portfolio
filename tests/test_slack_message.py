@@ -130,6 +130,24 @@ def test_create_main_message_success() -> None:
     assert actual == expected
 
 
+def test_create_main_message_no_articles() -> None:
+    """
+    記事が0件の場合、新着記事がない旨のメッセージを生成すること。
+
+    Returns:
+        None
+    """
+    articles: list[dict[str, str]] = []
+
+    expected: str = (
+        f"今回の新着記事：0\n-----------------------\n{slack_message.NO_ARTICLES_MESSAGE}"
+    )
+
+    actual: str = slack_message.create_main_message(articles)
+
+    assert actual == expected
+
+
 def test_create_main_message_template_not_found(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
