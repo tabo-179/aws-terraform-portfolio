@@ -67,6 +67,7 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 
 ## 開発環境の始め方
 1. docs内のセットアップ手順を参考に、自分のPCに環境を構築する。
+2. ローカル実行、テスト、Lint、Terraformの確認・適用は[日常の開発・運用手順](docs/30_operations/OPERATIONS.md)を参照する。
 
 
 ## ディレクトリ構成 (Directory Structure)
@@ -88,6 +89,7 @@ IaC (Terraform): S3 BackendによるState共有と、安全な同時実行。
 │   ├── 00_setup/            # ローカルPC側のセットアップ手順
 │   ├── 10_bootstrap/        # プロジェクト初期基盤の構築手順
 │   ├── 20_development/      # 日々の開発・運用フロー
+│   ├── 30_operations/       # ローカル実行・テスト・Terraform運用手順
 │   ├── architecture.drawio  # システム構成図
 │   └── architecture2.drawio
 ├── images/                  # README等で使用する画像
