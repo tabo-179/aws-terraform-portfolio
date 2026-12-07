@@ -22,7 +22,9 @@
 
 #### デモ動画
 
-<video src="./docs/demo.mp4" controls width="100%"></video>
+https://github.com/user-attachments/assets/64f06c35-d228-49c4-8317-3b636ce5d1a0
+
+
 
 ### 2. 開発の背景・目的
 
