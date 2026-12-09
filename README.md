@@ -155,7 +155,7 @@ WindowsおよびWSL環境向けのセットアップスクリプトを用意し�
 
 ### AWSシステム構成図
 
-![システム構成図](./images/architecture.png)
+![システム構成図](./images/architecture3.png)
 
 ### 開発環境構成図
 
