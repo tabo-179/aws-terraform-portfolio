@@ -1,0 +1,4 @@
+テスト用
+slack_webhook_url = "https://hooks.slack.com/services/..."
+error_mail_to = "あああ@gmail.com"
+notification_email = "あああ@gmail.com" ￥
